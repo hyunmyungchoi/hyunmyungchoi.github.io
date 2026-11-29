@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="680" viewBox="0 0 720 680" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="592" viewBox="0 0 720 592" role="img" aria-labelledby="title desc">
   <title id="title">주문 확정과 전체 취소 처리 규칙</title>
   <desc id="desc">주문 기능을 구현할 때는 확정 시점의 skus 상품 정보를 사용한다. skus의 상품명과 단가를 order_items에 스냅샷으로 저장한다. 전체 취소 시 orders의 상태를 변경하고 order_cancellations에 요청자, 사유, 시각을 기록한다. 원본 주문과 확정 금액은 유지한다.</desc>
   <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="m1 1 8 4-8 4" fill="none" stroke="#5f6c75" stroke-width="1.5" /></marker></defs>
-  <rect width="720" height="680" rx="12" fill="#f7f8f9" />
+  <rect width="720" height="592" rx="12" fill="#f7f8f9" />
   <g font-family="Arial, 'Malgun Gothic', sans-serif" fill="#20252a">
     <text x="28" y="48" font-size="28" font-weight="700">주문 확정과 전체 취소 처리 규칙</text>
     <text x="28" y="105" font-size="24" fill="#59656e">01  주문 확정</text>
@@ -25,7 +25,5 @@
     <text x="422" y="421" font-size="23" font-weight="700" fill="#315f76">order_cancellations</text>
     <text x="422" y="469" font-size="25">취소 사실 추가</text>
     <text x="422" y="517" font-size="23" fill="#59656e">요청자 / 사유 / 시각</text>
-    <path d="M28 603H692" stroke="#d9dee2" />
-    <text x="28" y="645" font-size="24" fill="#59656e">전체 취소 시 두 기록을 한 트랜잭션으로 확정할 계획입니다.</text>
   </g>
 </svg>
