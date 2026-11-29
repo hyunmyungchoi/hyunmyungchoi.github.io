@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="780" viewBox="0 0 960 780" role="img" aria-labelledby="title desc">
   <title id="title">최소 쇼핑 기능의 일곱 테이블 관계도</title>
-  <desc id="desc">users와 merchants는 merchant_members로 다대다 연결된다. users와 merchants에는 여러 orders가 연결되고 merchants에는 여러 skus가 속한다. orders와 skus는 각각 여러 order_items를 갖는다. 주문 하나에는 전체 취소 기록이 최대 하나 연결된다. 화살표는 부모에서 참조하는 테이블을 향한다.</desc>
+  <desc id="desc">users와 merchants는 merchant_members로 다대다 연결된다. users와 merchants에는 여러 orders가 연결되고 merchants에는 여러 skus가 속한다. orders와 skus는 각각 여러 order_items를 갖는다. 주문 하나에는 전체 취소 기록이 최대 하나 연결된다. 각 취소 기록의 requested_by는 요청자의 users.id를 참조한다. 화살표는 부모에서 참조하는 테이블을 향한다.</desc>
   <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="m1 1 8 4-8 4" fill="none" stroke="#79858d" stroke-width="1.5" /></marker></defs>
   <rect width="960" height="780" rx="12" fill="#f7f8f9" />
   <g font-family="Arial, 'Malgun Gothic', sans-serif" fill="#20252a">
@@ -9,6 +9,7 @@
       <path d="M270 205H328V125H362" />
       <path d="M690 205H632V125H598" />
       <path d="M155 260V350H480V407" />
+      <path d="M70 260V407" />
       <path d="M805 260V407" />
       <path d="M690 235H655V465H598" />
       <path d="M365 465H273" />
@@ -17,6 +18,7 @@
     </g>
     <g font-size="21" fill="#59656e">
       <text x="282" y="177">1:N</text><text x="642" y="177">1:N</text>
+      <text x="82" y="383">취소 요청자 1:N</text>
       <text x="270" y="339">구매자 1:N</text><text x="820" y="343">1:N</text>
       <text x="597" y="381">1:N</text><text x="279" y="451">1:0..1</text>
       <text x="493" y="581">1:N</text><text x="672" y="672">1:N</text>

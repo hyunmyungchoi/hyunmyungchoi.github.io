@@ -1,6 +1,6 @@
 ---
-title: "가상 프로모션 서비스 구현기 - 1 | 행사가 중단되면 이미 받은 쿠폰은 어떻게 처리할까?"
-summary: "작은 쇼핑 기능부터 만들고, Java와 Spring Boot로 요구사항을 검증하기로 한 이유."
+title: "가상 프로모션 서비스 구현기 - 1"
+summary: "행사가 중단되면 이미 받은 쿠폰은 어떻게 처리할까?"
 series: promotion
 tags: ["요구사항 분석", "기술 스택 선정", "Spring Boot"]
 draft: false
