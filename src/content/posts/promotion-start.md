@@ -50,7 +50,7 @@ GPT에게 개인 프로젝트용 가상 요구사항을 만들어 달라고 요�
 
 <img src="../images/promotion-scope-meme-v4.png" alt="남색 셔츠와 목에 건 헤드셋의 안경 캐릭터가 Kafka와 Redis, MSA를 한꺼번에 안으려는 모습과 지금 필요한 앱과 DB부터 준비하는 모습을 비교한 두 칸 만화" width="720" height="360">
 
-처음에는 앱과 DB를 한 대의 VMware VM에 두고 시작할 계획이었다. 이후 최소 쇼핑 기능의 코드를 작성하고 개발용 DB를 구성하면서 몇 가지 선택이 달라졌다.
+현재 Ubuntu VM에는 PostgreSQL만 띄워 두었다. 앱은 로컬 IntelliJ에서 실행해 이 DB에 연결한다. 배포할 때는 VM을 한 대 더 만들고, 그곳에서 Spring Boot 앱을 JAR로 실행할 예정이다.
 
 | 영역 | 초기 계획 | 실제 구현·개발 환경 |
 |---|---|---|
@@ -59,7 +59,7 @@ GPT에게 개인 프로젝트용 가상 요구사항을 만들어 달라고 요�
 | 인증·권한 | Spring Security | 세션 로그인 구현. 판매처별 권한 검사는 후속 작업 |
 | 데이터 접근 | Spring Data JPA | Spring JDBC로 7개 테이블을 조회·변경하는 SQL 작성 |
 | DB·스키마 | PostgreSQL, Flyway로 변경 관리 | PostgreSQL 16에 DDL을 직접 실행해 테이블 생성. Flyway는 미적용 |
-| 실행 환경 | 앱·DB를 VM 1대에 배포. 2 vCPU, 메모리 4GB 계획 | Ubuntu VM에 DB 설치. 2 vCPU, OS 인식 메모리 5.7GiB, 가상 디스크 20GB. 앱은 로컬 IntelliJ에서 DB에 접속하도록 구성 |
+| 실행 환경 | 앱과 DB를 VM 한 대에 함께 배포할 계획(2 vCPU, 메모리 4GB) | DB는 Ubuntu VM에서 실행(2 vCPU, OS 인식 메모리 5.7GiB, 가상 디스크 20GB). 앱은 로컬 IntelliJ에서 실행 |
 
 이 환경에서 목표 응답 시간을 충족하는지는 주문과 쿠폰 기능을 연결한 뒤 부하 테스트로 확인할 예정이다.
 
