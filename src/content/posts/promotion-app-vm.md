@@ -1,0 +1,112 @@
+---
+title: "가상 프로모션 서비스 구현기 - 4"
+summary: "프로모션 앱을 새 VM에 배포하고 다시 켜도, 4만 원짜리 주문과 취소 이력은 그대로 남을까?"
+series: promotion
+tags: ["Spring Boot", "PostgreSQL", "systemd"]
+draft: false
+date: 2026-12-02
+order: 4
+---
+
+1편에서 계획한 대로 VMware에 Ubuntu VM을 한 대 더 만들었다. 지금까지는 내 PC에서 IntelliJ를 열어야 구매자가 쇼핑 화면에 들어갈 수 있었다. 이제 그 역할을 새 VM에 맡기기로 했다. 주문을 보관하는 PostgreSQL은 원래 있던 VM에서 계속 실행했다. JAR를 올리기 전에 그려 둔 구성이 아래 그림이다.
+
+![Windows 호스트 안의 앱 VM과 DB VM. 두 VM은 위쪽의 VMnet8과 가운데의 VMnet1에 연결돼 있고, 파란 선은 앱에서 PostgreSQL로 가는 경로다.](../images/promotion-4-vm-network.png)
+
+3편의 마지막 장면은 검정 티셔츠 두 장을 취소한 뒤였다. 구매자에게는 원래 금액 4만 원이 남았고, 판매자에게는 같은 주문 번호로 취소 기록이 한 건 생겼다. 그래서 이번 배포의 마지막 확인도 로그인 화면보다 한 걸음 더 들어가기로 했다. **새 VM에서 두 계정으로 로그인하면 그 주문과 취소 기록을 다시 찾을 수 있을까?**
+
+## 브라우저는 20번으로, 앱은 21번으로
+
+처음 헷갈린 건 ‘DB 주소’였다. 그림에서 `192.168.147.21`은 DB VM의 랜카드에 준 주소다. Termius에서 이 주소의 22번 포트에 접속하면 Ubuntu의 SSH 서버가 응답한다. 같은 주소라도 앱이 5432번 포트에 접속하면 PostgreSQL이 응답한다. 거기서 앱이 열 데이터베이스 이름이 `promotion`이다.
+
+구매자가 브라우저에서 여는 곳은 `192.168.147.20:8080`이다. 이쪽은 앱 VM이다. **My orders**를 누르면 앱이 `.21:5432`에서 주문을 읽고 그 결과로 화면을 만든다. 두 VM은 위쪽 NAT 네트워크에서도 서로 통신할 수 있다. 이번에는 Ubuntu가 패키지를 내려받을 때 NAT를 쓰고, 브라우저와 앱이 찾아갈 주소는 Host-only 네트워크에 고정했다.
+
+<details>
+<summary>설치 화면에서 앱 VM에 IP가 두 개 보인 이유</summary>
+
+![Ubuntu 설치 화면. 앱 VM의 ens32는 192.168.235.137, ens33은 192.168.147.128을 DHCP로 할당받았다.](../images/promotion-4-app-network-setup.png)
+
+가상 랜카드를 두 개 연결해서 각각 주소를 받았다. 위의 `ens32`가 NAT 쪽이다. 아래의 `ens33`이 Host-only 쪽이고, 설치 중에 받은 `.128`을 앱에서 계속 쓸 `.20`으로 고정했다.
+
+</details>
+
+기존 DB VM의 Host-only 주소도 `.150`에서 `.21`로 옮겼다. 이전 주소로 열어 둔 Termius 연결은 네트워크 설정을 적용하는 순간 끊겼다. 이때 DB VM에서 확인한 두 줄이 주소와 서비스의 차이를 가장 잘 보여 줬다.
+
+![DB VM의 Netplan 설정에는 192.168.147.21/24가 저장돼 있지만, PostgreSQL의 listen_addresses에는 localhost와 이전 주소 192.168.147.150이 남아 있다.](../images/promotion-4-db-listen-address.png)
+
+위쪽 명령은 Netplan에 **저장한** 랜카드 주소를 읽는다. 아래쪽 명령은 PostgreSQL이 **현재 어느 주소에서 접속을 받는지** 묻는다. 설정 파일에 21을 적어도 PostgreSQL에는 여전히 150이 남아 있었다. DB 쪽에서 새 주소로 접속을 받도록 맞춘 뒤, 앱 VM의 `/etc/promotion/promotion.env`에 `DB_URL=jdbc:postgresql://192.168.147.21:5432/promotion`을 설정했다. Spring Boot가 시작할 때 환경변수를 읽으므로 같은 JAR를 그대로 쓸 수 있었다.
+
+## JAR를 올렸는데 왜 웹 화면은 열리지 않았을까?
+
+Windows에서 빌드한 Spring Boot JAR를 `scp`로 앱 VM에 복사하고 `/opt/promotion/promotion.jar`에 두었다. 처음에는 IntelliJ에서 쓰던 JDK를 서버에도 설치해야 하는 줄 알았다. 소스 코드를 컴파일하는 일은 Windows에서 끝났고, VM에서 실행할 명령은 `java -jar`였다. 여기에 필요한 Java 17 JRE를 설치했다. 웹 요청을 받을 Tomcat도 이 JAR에 들어 있다.
+
+<details>
+<summary>Ubuntu에서 java를 찾았더니 JRE가 나왔던 화면</summary>
+
+![앱 VM에서 java -version을 입력하자 Ubuntu가 openjdk-17-jre-headless를 포함한 설치 후보를 보여 준다.](../images/promotion-4-java-runtime.png)
+
+Ubuntu가 보여 준 것은 방금 입력한 `java` 명령을 제공하는 패키지였다. JDK에는 소스를 컴파일하는 `javac`도 들어 있다. 이 서버는 화면을 띄우는 데스크톱 기능도 필요 없어서 `openjdk-17-jre-headless`를 썼다.
+
+</details>
+
+터미널을 닫은 뒤에도 주문을 받을 수 있도록 `promotion.service`를 만들었다. 앱을 시작할 때 `systemd`가 환경변수 파일을 읽고 `/usr/bin/java -jar /opt/promotion/promotion.jar`를 실행하도록 했다. 처음 서비스를 시작하고 상태를 열어 보니 예상과 다른 두 줄이 보였다.
+
+![첫 기동의 systemctl status 출력. 서비스는 disabled이고, Java 프로세스는 status=1/FAILURE로 종료되어 activating (auto-restart) 상태다.](../images/promotion-4-systemd-status.png)
+
+`activating (auto-restart)` 아래에 `status=1/FAILURE`가 있었다. Java는 이미 한 번 종료됐고 `systemd`가 다시 시작하려는 중이었다. 위쪽의 `disabled`는 또 다른 설정이다. `start`는 지금 서비스를 켜고, `enable`은 VM이 부팅될 때도 서비스가 시작되도록 등록한다. 캡처를 찍은 때에는 부팅 시 자동 시작이 꺼져 있었다. 당장 웹 화면이 열리지 않은 이유는 Java가 종료되기 직전의 로그에서 찾았다. [systemctl 공식 문서](https://www.freedesktop.org/software/systemd/man/latest/systemctl.html)
+
+![앱 로그에서 내장 Tomcat이 시작된 뒤 DB 연결을 시도한다. PostgreSQL이 앱 VM 주소 192.168.147.20에 일치하는 pg_hba.conf 규칙이 없다고 응답한다.](../images/promotion-4-postgres-auth-log.png)
+
+내장 Tomcat을 시작했다는 줄 아래에 PostgreSQL의 응답이 있었다. `no pg_hba.conf entry for host "192.168.147.20"`. 앱 설정에는 DB 주소로 **21**을 넣었는데 왜 오류에는 **20**이 찍혔을까?
+
+이 문장을 쓴 쪽은 DB였다. 앱은 21번을 찾아갔고, DB에서 보면 접속을 요청한 컴퓨터는 20번이다. 여기까지 응답이 돌아왔으니 확인할 곳도 좁혀졌다. DB VM의 `pg_hba.conf`에서 **20번 앱 VM이 `promotion_owner` 계정으로 `promotion`에 접속할 때** 적용할 인증 규칙이 필요했다.
+
+```text
+hostssl  promotion  promotion_owner  192.168.147.20/32  scram-sha-256
+```
+
+`/32`는 앱 VM의 주소 하나를 가리킨다. 이 줄은 그 주소에서 들어온 암호화된 연결에 비밀번호 인증 방식을 지정한다. 규칙을 반영한 뒤 Windows 브라우저에서 앱 VM의 8080번 포트로 접속해 `buyer01`로 로그인했다. [PostgreSQL 16 접속 인증 문서](https://www.postgresql.org/docs/16/auth-pg-hba-conf.html)
+
+## 주문 번호는 같은데 상태가 달랐다
+
+**My orders**에는 **Order #1**, 검정 티셔츠 M과 L 각 한 장, 합계 4만 원이 있었다. 번호도 상품도 3편과 같았다. 그런데 상태는 `Accepted`였고 **Cancel order #1** 버튼도 남아 있었다.
+
+![새 VM에 배포한 뒤 buyer01의 My orders에서 본 주문 1번. 검정 티셔츠 M과 L 각 한 장의 합계는 40,000원이고 상태는 Accepted다.](../images/promotion-4-vm-buyer-my-orders.png)
+
+`seller01`의 **Store orders**에서 주문 시각을 확인했다. **11월 29일 10시 28분**, 앱을 새 VM에 올린 12월 1일보다 앞선 주문이다. 같은 판매자의 **Cancellation records**는 비어 있었다.
+
+![같은 시점의 seller01 화면. Cancellation records 첫 페이지에는 취소 기록이 한 건도 없다.](../images/promotion-4-vm-seller-cancellations.png)
+
+3편에서 촬영한 주문은 별도 테스트 환경에서 만들었다. 지금 연결한 PostgreSQL에도 1번 주문이 있었지만, 이쪽에서는 구매자가 아직 취소하지 않았다. 배포 전에 넣은 주문을 새 앱에서 읽을 수 있다는 건 확인했다. 취소 이력까지 보존되는지 보려면 **바로 이 주문을 취소하고, 앱을 다시 시작한 뒤 같은 기록을 찾아야 했다.**
+
+## 앱을 다시 켠 뒤에도 남은 한 줄
+
+`buyer01`로 돌아가 **Cancel order #1**을 눌렀다. 두 장이 함께 취소됐고 **My orders**에는 한 건을 취소했다는 안내가 떴다. 주문 카드에는 `Cancelled`와 함께 `Original total ₩40,000`이 표시됐다.
+
+![재시작 전 구매자 화면. Orders cancelled: 1 안내 아래에 주문 1번, 취소 상태, 원래 금액 40,000원과 두 상품이 남아 있다.](../images/promotion-4-before-restart-buyer.png)
+
+판매자의 빈 취소 목록에도 한 줄이 생겼다. `order_id`는 구매자가 본 주문 번호이고, `id`는 이 취소 기록에 붙은 번호다. 이번에는 둘 다 1이었다. 앱을 다시 켠 뒤 대조할 수 있도록 사유 **구매자 요청**과 화면에 찍힌 취소 시각 **2026-12-01 18:44:37.896054**도 함께 확인했다.
+
+![재시작 전 판매자의 Cancellation records. 취소 기록 1번이 주문 1번을 가리키고 사유와 취소 시각이 표시된다.](../images/promotion-4-before-restart-seller.png)
+
+두 계정에서 로그아웃한 뒤 DB VM은 켜 둔 채 앱 VM에서 `sudo systemctl restart promotion`을 실행했다. `systemctl show`로 확인한 새 프로세스의 시작 시각과 상태는 다음과 같았다.
+
+```text
+ExecMainStartTimestamp=Tue 2026-12-01 18:45:40 UTC
+ActiveState=active
+```
+
+`buyer01`로 다시 로그인해 **My orders**를 열었다. 방금 한 건을 취소했다는 안내는 사라졌다. 그 아래에 있던 **주문 1번**은 여전히 `Cancelled`였다. 원래 금액 4만 원도, M과 L을 한 장씩 샀다는 두 줄도 남아 있었다.
+
+![재시작 후 구매자 화면. 일회성 취소 안내가 사라진 자리 아래에 주문 1번과 Cancelled, 원래 금액 40,000원이 보인다.](../images/promotion-4-after-restart-buyer.png)
+
+마지막으로 `seller01`로 로그인해 **Cancellation records**를 열었다. 주문 1번에 연결된 취소 기록은 여전히 한 건이었다. 기록 번호 1, 사유, 소수점 아래 여섯 자리까지 취소 시각도 같았다.
+
+![재시작 후 판매자 화면. 주문 1번의 취소 기록은 한 건이며 기록 ID 1, 구매자 요청, 2026-12-01 18:44:37.896054가 재시작 전과 같다.](../images/promotion-4-after-restart-seller.png)
+
+이번에 새 VM에서 찾아낸 것은 11월 29일에 접수된 주문이었다. 그 주문에 배포 후 남긴 취소 이력은 Java 프로세스를 다시 띄운 뒤에도 조회됐다. 구매자의 주문 카드와 판매자의 취소 기록을 함께 보니, 앱을 옮긴 시점과 주문에 실제로 변화가 생긴 시점을 구별할 수 있었다.
+
+## 3천 원을 할인하면 판매자는 얼마를 부담할까?
+
+이번 주문에서 판매자가 본 4만 원은 이미 들어온 주문의 금액이다. 같은 티셔츠 두 장에 3천 원 할인 행사를 열려고 한다면, 행사를 공개하기 전에 계산해 보고 싶은 금액이 있다. 구매자가 낼 금액은 3만 7천 원인데, 할인한 3천 원 가운데 내 가게가 부담할 금액은 얼마일까?
+
+5편에서는 `seller01`로 행사를 만들고, 공개하기 전에 검정 티셔츠 M과 L 한 장씩을 미리 계산해 본다. 판매자가 **구매자의 결제 예정액과 자신의 할인 부담액**을 확인한 뒤 행사를 공개할 수 있도록 하는 것이 다음 기능이다.
