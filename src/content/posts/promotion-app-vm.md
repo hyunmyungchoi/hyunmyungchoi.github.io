@@ -2,7 +2,7 @@
 title: "가상 프로모션 서비스 구현기 - 4"
 summary: "건물공사"
 series: promotion
-tags: ["Spring Boot", "PostgreSQL", "systemd"]
+tags: ["Linux", "VMware"]
 draft: false
 date: 2026-12-02
 order: 4
@@ -48,14 +48,14 @@ NAT 쪽 주소는 자동으로 받도록 뒀고, 브라우저에서 접속할 �
 
 ## JAR를 올렸는데 왜 웹 화면은 열리지 않았을까?
 
-앱 VM에 복사한 파일의 실행 경로는 `/opt/promotion/promotion.jar`로 정했다. 처음에는 IntelliJ에서 쓰던 JDK를 서버에도 설치해야 하는 줄 알았다. 소스 코드를 컴파일하는 일은 Windows에서 끝났고, VM에서 실행할 명령은 `java -jar`였다. 여기에 필요한 Java 17 JRE를 설치했다. 웹 요청을 받을 Tomcat도 이 JAR에 들어 있다.
+앱 VM에 복사한 파일의 실행 경로는 `/opt/promotion/promotion.jar`로 정했다. 처음에는 IntelliJ에서 쓰던 JDK를 서버에도 설치해야 하는 줄 알았다. JRE는 자바 프로그램을 실행하는 환경이고, JDK는 실행 환경에 더해 소스 코드를 컴파일하는 `javac` 같은 개발 도구도 제공한다. Windows에서 이미 JAR를 빌드했으니 앱 VM에서는 `java -jar`로 실행할 수 있는 Java 17 JRE면 충분했다. 웹 요청을 받을 Tomcat도 이 JAR에 들어 있다.
 
 <details>
 <summary>Ubuntu에서 java를 찾았더니 JRE가 나왔던 화면</summary>
 
 ![앱 VM에서 java -version을 입력하자 Ubuntu가 openjdk-17-jre-headless를 포함한 설치 후보를 보여 준다.](../images/promotion-4-java-runtime.png)
 
-Ubuntu가 보여 준 것은 방금 입력한 `java` 명령을 제공하는 패키지였다. JDK에는 소스를 컴파일하는 `javac`도 들어 있다. 이 서버는 화면을 띄우는 데스크톱 기능도 필요 없어서 `openjdk-17-jre-headless`를 썼다.
+Ubuntu가 보여 준 것은 방금 입력한 `java` 명령을 제공하는 패키지였다. 이 서버는 화면을 띄우는 데스크톱 기능도 필요 없어서 `openjdk-17-jre-headless`를 썼다.
 
 </details>
 
