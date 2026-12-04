@@ -1,47 +1,84 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="640" viewBox="0 0 720 640" role="img" aria-labelledby="title desc">
-  <title id="title">앱 VM 배포를 마친 뒤의 구성</title>
-  <desc id="desc">Windows에서 빌드한 JAR는 scp로 앱 VM에 복사하고 systemd로 실행한다. Windows 브라우저의 주문 요청은 192.168.147.20의 내장 Tomcat 8080번 포트로 들어가고, 앱은 192.168.147.21의 PostgreSQL 5432번 포트로 연결한다. 두 경로는 VMnet1을 이용하고, Ubuntu 패키지 다운로드에는 VMnet8을 쓴다.</desc>
-  <defs>
-    <marker id="deploy" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
-      <path d="M1 1 L11 6 L1 11 Z" fill="#386452"/>
-    </marker>
-    <marker id="request" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
-      <path d="M1 1 L11 6 L1 11 Z" fill="#245c77"/>
-    </marker>
-  </defs>
-  <rect x="3" y="3" width="714" height="634" rx="16" fill="#f7f8f9" stroke="#c7ced2" stroke-width="2"/>
-  <g font-family="Arial, 'Malgun Gothic', sans-serif" fill="#202b30">
-    <text x="32" y="50" font-size="30" font-weight="700">Windows 호스트 PC</text>
-    <text x="687" y="48" text-anchor="end" font-size="21" fill="#47585f">VMware Workstation</text>
-
-    <rect x="34" y="78" width="304" height="76" rx="10" fill="#e9f2ed" stroke="#8fa99a" stroke-width="2"/>
-    <rect x="382" y="78" width="304" height="76" rx="10" fill="#e8f1f5" stroke="#8ba9b8" stroke-width="2"/>
-    <text x="186" y="126" text-anchor="middle" font-size="27" font-weight="700">Gradle로 JAR 빌드</text>
-    <text x="534" y="126" text-anchor="middle" font-size="27" font-weight="700">웹 브라우저</text>
-
-    <path d="M84 155V219" fill="none" stroke="#386452" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#deploy)"/>
-    <text x="102" y="194" font-size="22" fill="#315542">scp / SSH 22</text>
-    <path d="M429 155V219" fill="none" stroke="#245c77" stroke-width="3" marker-end="url(#request)"/>
-    <text x="447" y="194" font-size="22" fill="#24526a">HTTP / 8080</text>
-
-    <rect x="34" y="223" width="652" height="115" rx="10" fill="#fff" stroke="#7793a0" stroke-width="2"/>
-    <text x="57" y="268" font-size="29" font-weight="700">앱 VM</text>
-    <text x="661" y="268" text-anchor="end" font-size="25" font-weight="700">192.168.147.20</text>
-    <text x="57" y="313" font-size="22" fill="#315542">systemd → java -jar</text>
-    <text x="405" y="313" font-size="22" fill="#24526a">Spring Boot / 내장 Tomcat</text>
-
-    <path d="M429 339V404" fill="none" stroke="#245c77" stroke-width="3" marker-end="url(#request)"/>
-    <text x="447" y="379" font-size="22" fill="#24526a">JDBC / TCP 5432</text>
-    <rect x="34" y="408" width="652" height="115" rx="10" fill="#fff" stroke="#7793a0" stroke-width="2"/>
-    <text x="57" y="454" font-size="29" font-weight="700">DB VM</text>
-    <text x="661" y="454" text-anchor="end" font-size="25" font-weight="700">192.168.147.21</text>
-    <text x="57" y="499" font-size="22" fill="#47585f">PostgreSQL 16</text>
-    <text x="405" y="499" font-size="22" fill="#24526a">promotion 데이터베이스</text>
-
-    <path d="M35 549H685" stroke="#c7ced2"/>
-    <text x="36" y="582" font-size="21" font-weight="700">VMnet1</text>
-    <text x="156" y="582" font-size="21" fill="#47585f">Host-only / JAR 전송, 웹 요청, DB 접속</text>
-    <text x="36" y="615" font-size="21" font-weight="700">VMnet8</text>
-    <text x="156" y="615" font-size="21" fill="#47585f">NAT / 두 VM의 패키지 다운로드</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="476" viewBox="0 0 820 476" role="img" aria-labelledby="diagram-title diagram-description">
+  <title id="diagram-title">내 PC에서 주문하면 두 VM을 어떻게 거칠까?</title>
+  <desc id="diagram-description">Windows PC 안에 VMware Workstation의 앱 VM과 DB VM이 있다. 파란 실선은 브라우저에서 앱 VM(192.168.147.20:8080)으로, 다시 PostgreSQL(192.168.147.21:5432)로 가는 주문 요청이다. 초록 점선은 Windows에서 빌드한 JAR를 scp로 앱 VM에 복사하는 경로다. 앱 VM에서는 systemd가 JAR를 실행한다. 배포와 주문 요청에는 VMnet1(Host-only)을 쓴다.</desc>
+  <style>
+    text { font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; fill: #202124; }
+    .pen { fill: none; stroke: #202124; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+    .blue-line { fill: none; stroke: #174bb7; stroke-width: 4.4; stroke-linecap: round; stroke-linejoin: round; }
+    .blue { fill: #163fa2; }
+    .green-line { fill: none; stroke: #227345; stroke-width: 3.8; stroke-linecap: round; stroke-linejoin: round; }
+    .green { fill: #19613a; }
+    .device { font-size: 29px; font-weight: 700; }
+    .note { font-size: 21px; }
+    .port { font: bold 20px "Trebuchet MS", sans-serif; fill: #163fa2; }
+    .ip { font: bold 22px "Trebuchet MS", sans-serif; }
+  </style>
+  <rect width="820" height="476" fill="#fff"/>
+  <!-- The freehand outline is the physical PC. The bracket groups its two VMs. -->
+  <path class="pen" stroke-width="2.5" d="M21 30 Q14 29 14 41 L16 447 Q16 457 28 458 Q393 461 787 457 Q804 458 804 443 L806 43 Q806 31 793 30 Q526 27 275 30"/>
+  <path d="M26 41 Q144 36 255 40" fill="none" stroke="#d6e4ff" stroke-width="10" stroke-linecap="round"/>
+  <text x="27" y="38" font-size="29" font-weight="700">내 PC (Windows)</text>
+  <g fill="none" stroke="#585b60" stroke-width="2.2" stroke-linecap="round">
+    <path d="M354 94 L354 80 Q408 77 442 79 M652 79 Q711 77 774 80 L774 93"/>
   </g>
+  <text x="549" y="87" text-anchor="middle" font-size="19" fill="#404347">VMware Workstation</text>
+
+  <!-- Windows browser on a laptop -->
+  <text x="109" y="139" class="device" text-anchor="middle">브라우저</text>
+  <g class="pen">
+    <path fill="#fff" d="M56 167 Q54 161 63 161 L151 163 Q157 162 157 170 L155 230 L55 229 Z"/>
+    <path d="M57 179 Q107 181 155 180"/>
+    <path fill="#f0f1f3" d="M55 230 L155 231 L175 246 Q174 250 167 250 L43 248 Q40 248 39 245 Z"/>
+    <path d="M91 238 L122 238"/>
+    <path fill="#dce8ff" d="M97 191 L98 215 L104 209 L111 221 L118 217 L111 206 L123 205 Z"/>
+  </g>
+  <g fill="#202124"><circle cx="65" cy="171" r="2"/><circle cx="73" cy="171" r="2"/><circle cx="81" cy="171" r="2"/></g>
+
+  <!-- App host: a small server tower drawn with a few pen strokes -->
+  <text x="414" y="139" class="device" text-anchor="middle">앱 VM</text>
+  <g class="pen">
+    <path fill="#f6f7f8" d="M376 161 L447 163 L457 171 L456 249 L445 255 L374 251 Z"/>
+    <path fill="#fff" d="M376 161 L446 163 L445 255 L374 251 Z"/>
+    <path d="M446 163 L457 171 M385 178 L435 179 M385 187 L433 188"/>
+    <path d="M387 205 L395 212 L387 219 M402 221 L412 221"/>
+    <path d="M383 242 L397 242"/>
+    <circle cx="431" cy="240" r="3" fill="#227345" stroke="none"/>
+  </g>
+  <text x="414" y="285" class="ip" text-anchor="middle">192.168.147.20</text>
+  <text x="414" y="312" class="note" text-anchor="middle">Spring Boot</text>
+
+  <!-- Database cylinder -->
+  <text x="709" y="139" class="device" text-anchor="middle">DB VM</text>
+  <g class="pen">
+    <path fill="#f6f7f8" d="M663 178 C663 155 758 153 758 177 L757 236 C757 260 665 261 662 236 Z"/>
+    <path fill="#fff" d="M663 178 C662 158 754 154 758 176 C761 198 664 201 663 178 Z"/>
+    <path d="M663 205 C670 225 746 226 757 205 M663 221 C674 239 745 240 757 221"/>
+  </g>
+  <text x="709" y="285" class="ip" text-anchor="middle">192.168.147.21</text>
+  <text x="709" y="312" class="note" text-anchor="middle">PostgreSQL</text>
+
+  <!-- Reading an order goes left to right along the blue arrows. -->
+  <g class="blue-line">
+    <path d="M178 206 C226 201 298 207 355 202 M344 194 L356 202 L344 211"/>
+    <path d="M468 204 C529 208 592 199 646 202 M635 194 L647 202 L634 211"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="264" y="185" class="blue note" font-weight="700">주문 요청</text>
+    <text x="264" y="234" class="port">HTTP 8080</text>
+    <text x="559" y="185" class="blue note" font-weight="700">주문 조회</text>
+    <text x="559" y="234" class="port">TCP 5432</text>
+  </g>
+
+  <!-- Manual deployment has its own path below the browser. -->
+  <g class="pen">
+    <path fill="#f1f8ef" d="M83 323 L118 322 L135 339 L134 388 L82 389 Z"/>
+    <path d="M117 324 L116 340 L134 340"/>
+  </g>
+  <text x="108" y="374" text-anchor="middle" font-size="21" font-weight="700">JAR</text>
+  <text x="109" y="422" class="note" text-anchor="middle">Gradle 빌드</text>
+  <path class="green-line" stroke-dasharray="8 7" d="M147 361 C203 364 244 353 272 315 C296 281 304 253 365 237"/>
+  <path class="green-line" d="M351 233 L365 237 L356 249"/>
+  <text x="229" y="386" class="green note" text-anchor="middle" font-weight="700">scp로 복사</text>
+  <text x="395" y="384" class="green note">앱 VM에서 systemd로 JAR 실행</text>
+  <text x="395" y="425" font-size="19" fill="#515962">연결망  VMnet1 (Host-only)</text>
 </svg>
