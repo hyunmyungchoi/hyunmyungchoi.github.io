@@ -10,13 +10,15 @@ import { getSite } from '../../lib/posts.js';
 
 export async function getStaticPaths() {
   const { posts, settings, preview } = await getSite();
-  return posts.map(post => ({
-    params: { slug: post.slug },
-    props: { post, settings, preview, related: posts.filter(other => other.series === post.series && other.slug !== post.slug && other.hasBody).slice(0, 3) },
-  }));
+  return posts.flatMap(post => {
+    const related = posts.filter(other => other.series === post.series && other.slug !== post.slug && other.hasBody).slice(0, 3);
+    const slugs = post.previousSlug ? [post.slug, post.previousSlug] : [post.slug];
+    return slugs.map(slug => ({ params: { slug }, props: { post, settings, preview, related } }));
+  });
 }
 
 const { post, settings, preview, related } = Astro.props;
+if (Astro.params.slug !== post.slug) return Astro.redirect(settings.urlFor(`posts/${post.slug}/`), 301);
 const artwork = series.find(item => item.id === post.series);
 const integrations = publicIntegrations(settings, { preview, noindex: !post.published });
 ---
@@ -29,7 +31,7 @@ const integrations = publicIntegrations(settings, { preview, noindex: !post.publ
         <p class="feature-kicker">{post.tags.join(', ')}</p>
         <h1>{post.title}</h1>
         <p class="article-deck">{post.summary}</p>
-        <div class="post-meta"><span>{settings.author}</span>{post.published ? <time datetime={post.publishedAt}>{post.publishedAt.replaceAll('-', '.')}</time> : <span>미발행 초안</span>}<PostViews settings={settings} slug={post.slug} integration={integrations.goatcounter} /></div>
+        <div class="post-meta"><span>{settings.author}</span>{post.published ? <time datetime={post.publishedAt}>{post.publishedAt.replaceAll('-', '.')}</time> : <span>미발행 초안</span>}<PostViews settings={settings} post={post} integration={integrations.goatcounter} /></div>
       </header>
       <figure class="article-cover">
         <img src={settings.urlFor(artwork.cover)} width="1200" height="600" alt={artwork.imageAlt} decoding="async" fetchpriority="high" />

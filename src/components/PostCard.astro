@@ -25,6 +25,6 @@ const integrations = publicIntegrations(settings, { preview: import.meta.env.DEV
     {post.published ? <time datetime={post.publishedAt}>{post.publishedAt.replaceAll('-', '.')}</time> : <span>미발행</span>}
     <span class="meta-divider" aria-hidden="true"></span>
     {post.tags.map(tag => <button class="post-tag" type="button" data-topic={tag}>{tag}</button>)}
-    <PostViews settings={settings} slug={post.slug} integration={integrations.goatcounter} />
+    <PostViews settings={settings} post={post} integration={integrations.goatcounter} />
   </div>
 </article>

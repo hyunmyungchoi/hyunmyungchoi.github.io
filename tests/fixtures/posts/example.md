@@ -1,6 +1,7 @@
 ---
 title: "본문 테스트"
 summary: "정적 본문 생성 검증"
+previousSlug: former-example
 series: msa
 tags: [Linux]
 draft: false

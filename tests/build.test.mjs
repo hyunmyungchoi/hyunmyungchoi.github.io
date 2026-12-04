@@ -45,6 +45,12 @@ for (const basePath of ['', '/journal']) test(`Astro public build works at ${bas
   const home = await checkLocalLinks(result.directory, 'index.html', basePath);
   const article = await checkLocalLinks(result.directory, 'posts/example/index.html', basePath);
   await checkLocalLinks(result.directory, '404.html', basePath);
+  const oldPage = load(await fs.readFile(path.join(result.directory, 'posts/former-example/index.html'), 'utf8'));
+  const destination = `https://example.github.io${basePath}/posts/example/`;
+  assert.equal(oldPage('link[rel=canonical]').attr('href'), destination);
+  assert.ok(oldPage('meta[http-equiv=refresh]').attr('content').endsWith(basePath + '/posts/example/'));
+  assert.equal(article('link[rel=canonical]').attr('href'), destination);
+  assert.ok(!(await fs.readFile(path.join(result.directory, 'sitemap.xml'), 'utf8')).includes('former-example'));
   assert.equal(home('#post-list > .post').length, 1);
   assert.equal(home('#post-list .post-cover img').length, 1);
   assert.ok(home('#post-list .post-cover img').attr('src').endsWith('series-operations-editorial.svg'));
@@ -185,9 +191,9 @@ test('configured comments and counters render on public posts, not the homepage 
   assert.equal(home('[data-comments]').length, 0);
   assert.equal(article('[data-comments]').length, 1);
   assert.equal(article('[data-comments]').attr('data-repo'), 'hyunmyungchoi/hyunmyungchoi.github.io');
-  assert.equal(article('.article-heading [data-view-path]').attr('data-view-path'), '/journal/posts/example/');
-  assert.equal(home('#post-list [data-view-path]').attr('data-view-path'), '/journal/posts/example/');
-  assert.equal(home('.home-feature [data-view-path]').attr('data-view-path'), '/journal/posts/example/');
+  assert.equal(article('.article-heading [data-view-path]').attr('data-view-path'), '/journal/posts/former-example/');
+  assert.equal(home('#post-list [data-view-path]').attr('data-view-path'), '/journal/posts/former-example/');
+  assert.equal(home('.home-feature [data-view-path]').attr('data-view-path'), '/journal/posts/former-example/');
   assert.equal(article('[data-analytics-site]').attr('data-analytics-site'), 'https://example.goatcounter.com');
   assert.equal(home('[data-analytics-site]').length, 1);
   assert.equal(article('[data-view-value]').text(), '—');

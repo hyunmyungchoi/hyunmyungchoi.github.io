@@ -19,6 +19,9 @@ export function parsePost(text, filename) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error(`${filename}: 메타데이터 형식을 확인하세요.`);
   const { slug = fileSlug } = data;
   if (typeof slug !== 'string' || !slugPattern.test(slug)) throw new Error(`${filename}: slug 형식을 확인하세요.`);
+  if (data.previousSlug !== undefined && (typeof data.previousSlug !== 'string' || !slugPattern.test(data.previousSlug))) {
+    throw new Error(`${filename}: previousSlug 형식을 확인하세요.`);
+  }
   for (const field of ['title', 'summary']) {
     if (typeof data[field] !== 'string' || !data[field].trim()) throw new Error(`${filename}: ${field}가 필요합니다.`);
   }
@@ -45,8 +48,10 @@ export async function readPosts({ preview = isPreview(), directory = process.env
     const post = parsePost(await fs.readFile(filename, 'utf8'), entry.name);
     // 미발행 본문은 렌더링하지 않습니다. 이미지와 첨부도 공개 빌드로 복사하지 않습니다.
     if (!preview && post.draft) continue;
-    if (slugs.has(post.slug)) throw new Error(`${entry.name}: 중복된 글 주소 ${post.slug}`);
-    slugs.add(post.slug);
+    for (const route of post.previousSlug ? [post.slug, post.previousSlug] : [post.slug]) {
+      if (slugs.has(route)) throw new Error(`${entry.name}: 중복된 글 주소 ${route}`);
+      slugs.add(route);
+    }
     posts.push({ ...post, source: path.relative(ROOT, filename).replaceAll('\\', '/') });
   }
   return posts.sort((a, b) => (b.publishedAt || '').localeCompare(a.publishedAt || '') || (a.order ?? 9999) - (b.order ?? 9999) || a.slug.localeCompare(b.slug));

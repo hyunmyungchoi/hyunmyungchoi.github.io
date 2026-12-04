@@ -16,7 +16,7 @@ const integrations = publicIntegrations(settings, { preview });
       <p class="feature-series-name">{seriesNames[post.series]}</p>
       <h1 id="home-title"><a class="feature-title-link" href={href}>{post.title}</a></h1>
       <p class="feature-summary">{post.summary}</p>
-      <div class="feature-meta"><time datetime={post.publishedAt}>{post.publishedAt.replaceAll('-', '.')}</time><PostViews settings={settings} slug={post.slug} integration={integrations.goatcounter} /></div>
+      <div class="feature-meta"><time datetime={post.publishedAt}>{post.publishedAt.replaceAll('-', '.')}</time><PostViews settings={settings} post={post} integration={integrations.goatcounter} /></div>
       <a class="text-link feature-action" href={href}>개발기 읽기</a>
     </div>
     <a class="feature-artwork" href={href} tabindex="-1" aria-hidden="true">

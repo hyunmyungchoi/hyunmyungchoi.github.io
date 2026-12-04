@@ -41,7 +41,9 @@ export function initializeAnalytics(doc, win) {
     script.async = true;
     script.dataset.goatcounter = config.dataset.analyticsSite + '/count';
     // 페이지 내 필터와 검색어는 보내지 않고, 이벤트 자동 수집도 끕니다.
-    script.dataset.goatcounterSettings = JSON.stringify({ path: new URL(canonical.href).pathname, no_events: true });
+    const articleCounter = doc.querySelector('.article-heading [data-view-path]');
+    const path = articleCounter?.dataset.viewPath ?? new URL(canonical.href).pathname;
+    script.dataset.goatcounterSettings = JSON.stringify({ path, no_events: true });
     doc.head.appendChild(script);
   }
   const load = element => {
