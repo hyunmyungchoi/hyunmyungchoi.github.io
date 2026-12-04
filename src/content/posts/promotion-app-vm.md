@@ -59,7 +59,11 @@ Ubuntu가 보여 준 것은 방금 입력한 `java` 명령을 제공하는 패�
 
 </details>
 
-터미널을 닫은 뒤에도 주문을 받을 수 있도록 `promotion.service`를 만들었다. 앱을 시작할 때 `systemd`가 환경변수 파일을 읽고 `/usr/bin/java -jar /opt/promotion/promotion.jar`를 실행하도록 했다. 처음 서비스를 시작하고 상태를 열어 보니 예상과 다른 두 줄이 보였다.
+**어차피 `java -jar`로 실행하는데 왜 서비스로 등록했을까?** 앱 VM에 SSH로 접속해서 JAR를 직접 실행해도 주문 화면을 띄울 수 있다. 다만 그 터미널에서 실행한 앱은 SSH 연결을 끊으면 함께 종료될 수 있다. 배포를 마치고 내가 로그아웃한 뒤에도 구매자는 주문할 수 있어야 했다.
+
+그래서 `promotion.service`에 DB 접속 정보가 담긴 환경변수 파일을 지정하고, `ExecStart`에 `/usr/bin/java -jar /opt/promotion/promotion.jar`를 적었다. `systemctl start promotion`을 실행하면 `systemd`가 이 명령으로 Java를 시작하고 프로세스를 관리한다. 같은 JAR를 실행해도 이제 앱을 띄워 두려고 SSH 연결을 유지할 필요가 없다.
+
+처음 서비스를 시작한 뒤 `systemctl status promotion`으로 상태를 확인했다. 주문을 받을 준비가 됐는지 보려고 연 화면에 예상과 다른 두 줄이 찍혀 있었다.
 
 ![첫 기동의 systemctl status 출력. 서비스는 disabled이고, Java 프로세스는 status=1/FAILURE로 종료되어 activating (auto-restart) 상태다.](../images/promotion-4-systemd-status.png)
 
