@@ -44,7 +44,11 @@ NAT 쪽 주소는 자동으로 받도록 뒀고, 브라우저에서 접속할 �
 
 ![DB VM의 Netplan 설정에는 192.168.147.21/24가 저장돼 있지만, PostgreSQL의 listen_addresses에는 localhost와 이전 주소 192.168.147.150이 남아 있다.](../images/promotion-4-db-listen-address.png)
 
-위쪽은 Netplan에 저장한 주소이고, 아래쪽의 `listen_addresses`는 PostgreSQL이 접속을 받도록 설정한 주소다. VM 설정에는 이미 `.21`이 있었지만 PostgreSQL에는 `.150`이 남아 있었다. DB가 `.21`에서도 접속을 받도록 바꾼 뒤, 앱 VM의 `/etc/promotion/promotion.env`에 `DB_URL=jdbc:postgresql://192.168.147.21:5432/promotion`을 적었다. 접속할 DB는 실행할 때 환경변수로 정할 수 있어서 JAR를 다시 빌드할 필요가 없었다.
+위쪽은 Netplan에 저장한 DB VM의 주소이고, 아래쪽의 `listen_addresses`는 PostgreSQL이 접속을 받을 주소다. VM 설정에는 이미 `.21`이 있었지만 PostgreSQL에는 `.150`이 남아 있었다. PostgreSQL이 `.21`에서 접속을 받도록 바꾸고 나니 앱에도 새 주소를 알려 줘야 했다.
+
+앱의 `application.yml`에는 Spring Boot가 시작할 때 `DB_URL` 환경변수를 읽고, 값이 없으면 기본값인 `.150`을 쓰도록 해 뒀다. 앱 VM의 터미널에서 직접 실행한다면 같은 셸에서 `export`로 `DB_URL`을 설정한 뒤 `java -jar`를 실행하면 된다. 그러면 Java 프로세스가 그 값을 물려받는다.
+
+이번에는 앱을 `systemd` 서비스로 띄우기로 했다. 앱 VM의 `/etc/promotion/promotion.env`에 `DB_URL=jdbc:postgresql://192.168.147.21:5432/promotion`을 적고, `promotion.service`의 `EnvironmentFile`에 이 파일 경로를 지정했다. 서비스를 시작하면 `systemd`가 파일을 읽어 Java 프로세스에 환경변수를 전달한다. **같은 JAR를 실행해도 Spring Boot가 새 주소인 `.21`을 읽으므로 다시 빌드할 필요가 없었다.**
 
 ## JAR를 올렸는데 왜 웹 화면은 열리지 않았을까?
 
