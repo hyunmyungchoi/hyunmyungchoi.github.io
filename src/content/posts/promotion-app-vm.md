@@ -1,6 +1,6 @@
 ---
 title: "가상 프로모션 서비스 구현기 - 4"
-summary: "프로모션 앱을 새 VM에 배포하고 다시 켜도, 4만 원짜리 주문과 취소 이력은 그대로 남을까?"
+summary: "건물공사"
 series: promotion
 tags: ["Spring Boot", "PostgreSQL", "systemd"]
 draft: false

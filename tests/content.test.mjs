@@ -13,13 +13,14 @@ const markdown = (changes = {}, body = '## 본문\n\n테스트') => '---\n' + Ob
 test('Markdown metadata and filename replace the separate posts.json catalog', () => {
   const post = parsePost(markdown(), 'my-post.md');
   assert.equal(post.slug, 'my-post');
+  assert.equal(parsePost(markdown({ slug: 'original-post' }), 'new-name.md').slug, 'original-post');
   assert.equal(post.title, '제목');
   assert.equal(post.published, false);
   assert.equal(post.hasBody, true);
 });
 
 test('invalid fields, dates, slugs and premature publication fail closed', () => {
-  for (const changes of [{ title: '' }, { summary: 5 }, { series: '__proto__' }, { tags: 'Linux' }, { tags: ['x,y'] }, { draft: 'false' }, { date: '2026-02-31' }, { draft: false }, { order: -1 }]) {
+  for (const changes of [{ slug: '../invalid' }, { slug: null }, { slug: 7 }, { title: '' }, { summary: 5 }, { series: '__proto__' }, { tags: 'Linux' }, { tags: ['x,y'] }, { draft: 'false' }, { date: '2026-02-31' }, { draft: false }, { order: -1 }]) {
     assert.throws(() => parsePost(markdown(changes), 'my-post.md'));
   }
   assert.throws(() => parsePost(markdown(), 'INVALID SLUG.md'));

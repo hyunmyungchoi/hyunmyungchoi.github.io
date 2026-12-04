@@ -7,14 +7,18 @@ import { getSettings, isPreview } from './settings.js';
 import { renderMarkdown } from './markdown.js';
 import { pickMostRead } from './popular-post.js';
 
+const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
 export function parsePost(text, filename) {
   const match = text.replace(/^\uFEFF/, '').match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)([\s\S]*)$/);
   if (!match) throw new Error(`${filename}: 파일 상단에 --- 메타데이터가 필요합니다.`);
   const data = parse(match[1]);
-  const slug = path.basename(filename, '.md');
+  const fileSlug = path.basename(filename, '.md');
   const body = match[2].trim();
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error(`${filename}: 파일명은 영문 소문자·숫자·하이픈만 사용하세요.`);
+  if (!slugPattern.test(fileSlug)) throw new Error(`${filename}: 파일명은 영문 소문자·숫자·하이픈만 사용하세요.`);
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error(`${filename}: 메타데이터 형식을 확인하세요.`);
+  const { slug = fileSlug } = data;
+  if (typeof slug !== 'string' || !slugPattern.test(slug)) throw new Error(`${filename}: slug 형식을 확인하세요.`);
   for (const field of ['title', 'summary']) {
     if (typeof data[field] !== 'string' || !data[field].trim()) throw new Error(`${filename}: ${field}가 필요합니다.`);
   }
@@ -34,12 +38,15 @@ export async function readPosts({ preview = isPreview(), directory = process.env
   const folder = await safeSource(directory);
   const entries = await fs.readdir(folder, { withFileTypes: true });
   const posts = [];
+  const slugs = new Set();
   for (const entry of entries) {
     if (!entry.name.endsWith('.md')) continue;
     const filename = await safeSource(path.join(directory, entry.name));
     const post = parsePost(await fs.readFile(filename, 'utf8'), entry.name);
     // 미발행 본문은 렌더링하지 않습니다. 이미지와 첨부도 공개 빌드로 복사하지 않습니다.
     if (!preview && post.draft) continue;
+    if (slugs.has(post.slug)) throw new Error(`${entry.name}: 중복된 글 주소 ${post.slug}`);
+    slugs.add(post.slug);
     posts.push({ ...post, source: path.relative(ROOT, filename).replaceAll('\\', '/') });
   }
   return posts.sort((a, b) => (b.publishedAt || '').localeCompare(a.publishedAt || '') || (a.order ?? 9999) - (b.order ?? 9999) || a.slug.localeCompare(b.slug));
