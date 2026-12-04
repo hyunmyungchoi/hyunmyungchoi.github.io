@@ -66,7 +66,7 @@ export function createSeriesSpotlight(root, prefersReducedMotion = () => false) 
     const index = { ArrowRight: Math.min(current + 1, panels.length - 1), ArrowLeft: Math.max(current - 1, 0), Home: 0, End: panels.length - 1 }[event.key];
     if (index === undefined) return;
     event.preventDefault();
-    select(index);
+    select(index, { animate: false });
   }
 
   previous.addEventListener('click', () => select(Math.max(current - 1, 0)));
@@ -79,7 +79,7 @@ export function createSeriesSpotlight(root, prefersReducedMotion = () => false) 
     const index = { ArrowRight: Math.min(current + 1, panels.length - 1), ArrowLeft: Math.max(current - 1, 0), Home: 0, End: panels.length - 1 }[event.key];
     if (index === undefined) return;
     event.preventDefault();
-    select(index, { focus: true });
+    select(index, { focus: true, animate: false });
   });
   panels.forEach((panel, index) => panel.addEventListener('focusin', () => {
     if (!pointer.isPointerActive() && current !== index) select(index, { animate: false });

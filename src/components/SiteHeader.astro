@@ -5,7 +5,7 @@ const prefix = home ? '' : settings.urlFor('');
 
 <div class="header-wrap">
   <header class:list={['site-header', 'shell', { 'profile-header': wide }]}>
-    <a class="wordmark" href={`${prefix}#home`} aria-label={`${settings.title} 홈`}>{settings.title}</a>
+    <a class="wordmark" href={`${prefix}#home`} aria-label={`${settings.title} 홈`}>{settings.title}<span class="wordmark-caption">TECH JOURNAL</span></a>
     <div class="header-right">
       <nav class="nav" aria-label="주요 메뉴">
         <a href={`${prefix}#home`} aria-current={home ? 'page' : undefined}>홈</a>

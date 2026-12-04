@@ -20,7 +20,7 @@ const home = selectHomePosts(posts, featured?.slug);
     <div class="home-content">
       <FeaturedPost post={home.featured} settings={settings} preview={preview} />
       <HomeRecent posts={home.recent} settings={settings} />
-      <SeriesGallery settings={settings} />
+      <SeriesGallery settings={settings} posts={posts.filter(post => post.published)} />
       <HomeIndex />
     </div>
   </div>

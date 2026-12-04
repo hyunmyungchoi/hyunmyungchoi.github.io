@@ -6,7 +6,7 @@ export function createPageTransition(prefersReducedMotion) {
     activeAnimation = null;
   }
   async function play(element, keyframes, duration) {
-    activeAnimation = element.animate(keyframes, {duration, easing:'cubic-bezier(.2,.7,.2,1)', fill:'both'});
+    activeAnimation = element.animate(keyframes, {duration, easing:'cubic-bezier(.23,1,.32,1)', fill:'both'});
     await activeAnimation.finished.catch(() => {});
   }
   return {

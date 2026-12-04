@@ -8,7 +8,6 @@ import { topics } from '../data/navigation.js';
     {topics.map(topic => (
       <a class="home-topic-link" href={`#topic/${encodeURIComponent(topic)}`}>
         <span>{topic}</span>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>
       </a>
     ))}
   </nav>

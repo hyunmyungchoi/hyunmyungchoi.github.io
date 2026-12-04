@@ -83,12 +83,14 @@ test('arrow keys and Home/End work without hijacking unrelated keys', () => {
   }
   assert.equal(key(track, 'ArrowRight'), true);
   assert.equal(controller.index, 1);
+  assert.equal(track.calls.at(-1).behavior, 'instant');
   key(track, 'End');
   assert.equal(controller.index, 3);
   key(track, 'Home');
   assert.equal(controller.index, 0);
   key(pagination, 'ArrowRight');
   assert.deepEqual(selectors[1].focused, { preventScroll: true });
+  assert.equal(track.calls.at(-1).behavior, 'instant');
   assert.equal(key(track, 'Tab'), false);
 });
 
