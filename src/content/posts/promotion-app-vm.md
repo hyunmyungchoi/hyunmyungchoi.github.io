@@ -15,7 +15,7 @@ order: 4
 | 새로 만든 앱 VM | 2개 | 6 GiB | 20 GiB | Java 17, Spring Boot 내장 Tomcat |
 | 기존 DB VM | 2개 | 6 GiB | 20 GiB | PostgreSQL 16, `promotion` DB |
 
-![배포가 끝난 구성. Windows에서 빌드한 JAR는 scp로 앱 VM에 복사해 systemd로 실행한다. 브라우저는 192.168.147.20:8080으로 접속하고, 앱은 192.168.147.21:5432에서 주문을 읽는다.](../images/promotion-4-deployed-topology.svg)
+![Windows 호스트 안의 앱 VM과 DB VM은 두 네트워크에 연결돼 있다. 위쪽 VMnet8(NAT)으로 인터넷에서 패키지를 받는다. 아래쪽 VMnet1(Host-only)에서 Windows 호스트 192.168.147.1은 앱 192.168.147.20:8080에 접속하고, 앱은 DB 192.168.147.21:5432로 주문을 조회한다.](../images/promotion-4-deployed-topology.svg)
 
 첫 배포는 수동으로 했다. Windows에서 Gradle로 JAR를 빌드하고 `scp`로 앱 VM에 복사한 뒤, `systemd`에 등록한 서비스로 실행했다. 배포가 끝나면 구매자는 Windows 브라우저에서 `192.168.147.20:8080`을 열고, 앱은 주문을 조회할 때 DB VM의 `192.168.147.21:5432`로 접속한다.
 
