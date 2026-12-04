@@ -8,17 +8,22 @@ date: 2026-12-02
 order: 4
 ---
 
-1편에서 계획한 대로 VMware에 Ubuntu VM을 한 대 더 만들었다. 지금까지는 내 PC에서 IntelliJ를 열어야 구매자가 쇼핑 화면에 들어갈 수 있었다. 이제 그 역할을 새 VM에 맡기기로 했다. 주문을 보관하는 PostgreSQL은 원래 있던 VM에서 계속 실행했다. JAR를 올리기 전에 그려 둔 구성이 아래 그림이다.
+3편까지 프로모션 앱은 Windows에서 IntelliJ로 실행했다. 내가 앱을 종료하면 구매자는 주문 화면을 열 수 없었다. 1편에서 계획한 대로 VMware에 Ubuntu VM을 한 대 더 만들고 앱을 그쪽으로 옮겼다. 주문을 보관하는 PostgreSQL은 기존 VM에서 계속 실행했다.
 
-![Windows 호스트 안의 앱 VM과 DB VM. 두 VM은 위쪽의 VMnet8과 가운데의 VMnet1에 연결돼 있고, 파란 선은 앱에서 PostgreSQL로 가는 경로다.](../images/promotion-4-vm-network.png)
+| 구분 | vCPU | 메모리 | 가상 디스크 | 실행한 서비스 |
+|---|---|---|---|---|
+| 새로 만든 앱 VM | 2개 | 6 GiB | 20 GiB | Java 17, Spring Boot 내장 Tomcat |
+| 기존 DB VM | 2개 | 6 GiB | 20 GiB | PostgreSQL 16, `promotion` DB |
 
-3편의 마지막 장면은 검정 티셔츠 두 장을 취소한 뒤였다. 구매자에게는 원래 금액 4만 원이 남았고, 판매자에게는 같은 주문 번호로 취소 기록이 한 건 생겼다. 그래서 이번 배포의 마지막 확인도 로그인 화면보다 한 걸음 더 들어가기로 했다. **새 VM에서 두 계정으로 로그인하면 그 주문과 취소 기록을 다시 찾을 수 있을까?**
+![배포가 끝난 구성. Windows에서 빌드한 JAR는 scp로 앱 VM에 복사해 systemd로 실행한다. 브라우저는 192.168.147.20:8080으로 접속하고, 앱은 192.168.147.21:5432에서 주문을 읽는다.](../images/promotion-4-deployed-topology.svg)
 
-## 브라우저는 20번으로, 앱은 21번으로
+첫 배포는 수동으로 했다. Windows에서 Gradle로 JAR를 빌드하고 `scp`로 앱 VM에 복사한 뒤, `systemd`에 등록한 서비스로 실행했다. 배포가 끝나면 구매자는 Windows 브라우저에서 `192.168.147.20:8080`을 열고, 앱은 주문을 조회할 때 DB VM의 `192.168.147.21:5432`로 접속한다.
 
-처음 헷갈린 건 ‘DB 주소’였다. 그림에서 `192.168.147.21`은 DB VM의 랜카드에 준 주소다. Termius에서 이 주소의 22번 포트에 접속하면 Ubuntu의 SSH 서버가 응답한다. 같은 주소라도 앱이 5432번 포트에 접속하면 PostgreSQL이 응답한다. 거기서 앱이 열 데이터베이스 이름이 `promotion`이다.
+마지막에는 [3편](promotion-order-flow.md)에서처럼 구매자의 **My orders**와 판매자의 **Cancellation records**를 열어 보기로 했다. 새 앱에서 배포 전 주문을 읽을 수 있는지, 그 주문을 취소하고 앱만 다시 시작해도 양쪽 화면에 같은 기록이 남는지 확인하고 싶었다.
 
-구매자가 브라우저에서 여는 곳은 `192.168.147.20:8080`이다. 이쪽은 앱 VM이다. **My orders**를 누르면 앱이 `.21:5432`에서 주문을 읽고 그 결과로 화면을 만든다. 두 VM은 위쪽 NAT 네트워크에서도 서로 통신할 수 있다. 이번에는 Ubuntu가 패키지를 내려받을 때 NAT를 쓰고, 브라우저와 앱이 찾아갈 주소는 Host-only 네트워크에 고정했다.
+## DB 주소를 `.150`에서 `.21`로 바꾼 이유
+
+두 VM에는 가상 랜카드를 두 개씩 연결했다. Ubuntu 패키지를 내려받을 때는 VMware의 NAT 네트워크인 VMnet8을 썼다. 브라우저로 앱을 열거나 앱에서 DB를 찾을 때는 Host-only 네트워크인 VMnet1을 썼다. 이쪽 주소는 VM을 다시 켜도 같은 곳으로 접속할 수 있도록 고정했다.
 
 <details>
 <summary>설치 화면에서 앱 VM에 IP가 두 개 보인 이유</summary>
@@ -29,15 +34,17 @@ order: 4
 
 </details>
 
-기존 DB VM의 Host-only 주소도 `.150`에서 `.21`로 옮겼다. 이전 주소로 열어 둔 Termius 연결은 네트워크 설정을 적용하는 순간 끊겼다. 이때 DB VM에서 확인한 두 줄이 주소와 서비스의 차이를 가장 잘 보여 줬다.
+앱 VM에 `.20`을 정하면서 기존 DB VM의 주소도 다시 봤다. DB에 고정해 둔 주소는 `192.168.147.150`이었다. 그런데 내 PC의 VMnet1에서 DHCP가 자동으로 할당하는 범위가 `192.168.147.128`부터 `192.168.147.254`까지였다. 다른 VM이 나중에 같은 주소를 받을 가능성을 피하려고 DB의 고정 주소를 범위 밖인 `192.168.147.21`로 옮겼다.
+
+네트워크 설정을 적용하자 `.150`으로 열어 둔 Termius 세션이 끊겼다. 여기서 궁금한 점이 하나 더 생겼다. VM의 주소를 바꾸면 PostgreSQL도 새 주소에서 접속을 받을까? DB VM에서 확인한 두 줄에는 서로 다른 주소가 찍혀 있었다.
 
 ![DB VM의 Netplan 설정에는 192.168.147.21/24가 저장돼 있지만, PostgreSQL의 listen_addresses에는 localhost와 이전 주소 192.168.147.150이 남아 있다.](../images/promotion-4-db-listen-address.png)
 
-위쪽 명령은 Netplan에 **저장한** 랜카드 주소를 읽는다. 아래쪽 명령은 PostgreSQL이 **현재 어느 주소에서 접속을 받는지** 묻는다. 설정 파일에 21을 적어도 PostgreSQL에는 여전히 150이 남아 있었다. DB 쪽에서 새 주소로 접속을 받도록 맞춘 뒤, 앱 VM의 `/etc/promotion/promotion.env`에 `DB_URL=jdbc:postgresql://192.168.147.21:5432/promotion`을 설정했다. Spring Boot가 시작할 때 환경변수를 읽으므로 같은 JAR를 그대로 쓸 수 있었다.
+위쪽은 Netplan에 저장한 주소이고, 아래쪽의 `listen_addresses`는 PostgreSQL이 접속을 받도록 설정한 주소다. VM 설정에는 이미 `.21`이 있었지만 PostgreSQL에는 `.150`이 남아 있었다. DB가 `.21`에서도 접속을 받도록 바꾼 뒤, 앱 VM의 `/etc/promotion/promotion.env`에 `DB_URL=jdbc:postgresql://192.168.147.21:5432/promotion`을 적었다. 접속할 DB는 실행할 때 환경변수로 정할 수 있어서 JAR를 다시 빌드할 필요가 없었다.
 
 ## JAR를 올렸는데 왜 웹 화면은 열리지 않았을까?
 
-Windows에서 빌드한 Spring Boot JAR를 `scp`로 앱 VM에 복사하고 `/opt/promotion/promotion.jar`에 두었다. 처음에는 IntelliJ에서 쓰던 JDK를 서버에도 설치해야 하는 줄 알았다. 소스 코드를 컴파일하는 일은 Windows에서 끝났고, VM에서 실행할 명령은 `java -jar`였다. 여기에 필요한 Java 17 JRE를 설치했다. 웹 요청을 받을 Tomcat도 이 JAR에 들어 있다.
+앱 VM에 복사한 파일의 실행 경로는 `/opt/promotion/promotion.jar`로 정했다. 처음에는 IntelliJ에서 쓰던 JDK를 서버에도 설치해야 하는 줄 알았다. 소스 코드를 컴파일하는 일은 Windows에서 끝났고, VM에서 실행할 명령은 `java -jar`였다. 여기에 필요한 Java 17 JRE를 설치했다. 웹 요청을 받을 Tomcat도 이 JAR에 들어 있다.
 
 <details>
 <summary>Ubuntu에서 java를 찾았더니 JRE가 나왔던 화면</summary>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="640" viewBox="0 0 720 640" role="img" aria-labelledby="title desc">
+  <title id="title">앱 VM 배포를 마친 뒤의 구성</title>
+  <desc id="desc">Windows에서 빌드한 JAR는 scp로 앱 VM에 복사하고 systemd로 실행한다. Windows 브라우저의 주문 요청은 192.168.147.20의 내장 Tomcat 8080번 포트로 들어가고, 앱은 192.168.147.21의 PostgreSQL 5432번 포트로 연결한다. 두 경로는 VMnet1을 이용하고, Ubuntu 패키지 다운로드에는 VMnet8을 쓴다.</desc>
+  <defs>
+    <marker id="deploy" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#386452"/>
+    </marker>
+    <marker id="request" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#245c77"/>
+    </marker>
+  </defs>
+  <rect x="3" y="3" width="714" height="634" rx="16" fill="#f7f8f9" stroke="#c7ced2" stroke-width="2"/>
+  <g font-family="Arial, 'Malgun Gothic', sans-serif" fill="#202b30">
+    <text x="32" y="50" font-size="30" font-weight="700">Windows 호스트 PC</text>
+    <text x="687" y="48" text-anchor="end" font-size="21" fill="#47585f">VMware Workstation</text>
+
+    <rect x="34" y="78" width="304" height="76" rx="10" fill="#e9f2ed" stroke="#8fa99a" stroke-width="2"/>
+    <rect x="382" y="78" width="304" height="76" rx="10" fill="#e8f1f5" stroke="#8ba9b8" stroke-width="2"/>
+    <text x="186" y="126" text-anchor="middle" font-size="27" font-weight="700">Gradle로 JAR 빌드</text>
+    <text x="534" y="126" text-anchor="middle" font-size="27" font-weight="700">웹 브라우저</text>
+
+    <path d="M84 155V219" fill="none" stroke="#386452" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#deploy)"/>
+    <text x="102" y="194" font-size="22" fill="#315542">scp / SSH 22</text>
+    <path d="M429 155V219" fill="none" stroke="#245c77" stroke-width="3" marker-end="url(#request)"/>
+    <text x="447" y="194" font-size="22" fill="#24526a">HTTP / 8080</text>
+
+    <rect x="34" y="223" width="652" height="115" rx="10" fill="#fff" stroke="#7793a0" stroke-width="2"/>
+    <text x="57" y="268" font-size="29" font-weight="700">앱 VM</text>
+    <text x="661" y="268" text-anchor="end" font-size="25" font-weight="700">192.168.147.20</text>
+    <text x="57" y="313" font-size="22" fill="#315542">systemd → java -jar</text>
+    <text x="405" y="313" font-size="22" fill="#24526a">Spring Boot / 내장 Tomcat</text>
+
+    <path d="M429 339V404" fill="none" stroke="#245c77" stroke-width="3" marker-end="url(#request)"/>
+    <text x="447" y="379" font-size="22" fill="#24526a">JDBC / TCP 5432</text>
+    <rect x="34" y="408" width="652" height="115" rx="10" fill="#fff" stroke="#7793a0" stroke-width="2"/>
+    <text x="57" y="454" font-size="29" font-weight="700">DB VM</text>
+    <text x="661" y="454" text-anchor="end" font-size="25" font-weight="700">192.168.147.21</text>
+    <text x="57" y="499" font-size="22" fill="#47585f">PostgreSQL 16</text>
+    <text x="405" y="499" font-size="22" fill="#24526a">promotion 데이터베이스</text>
+
+    <path d="M35 549H685" stroke="#c7ced2"/>
+    <text x="36" y="582" font-size="21" font-weight="700">VMnet1</text>
+    <text x="156" y="582" font-size="21" fill="#47585f">Host-only / JAR 전송, 웹 요청, DB 접속</text>
+    <text x="36" y="615" font-size="21" font-weight="700">VMnet8</text>
+    <text x="156" y="615" font-size="21" fill="#47585f">NAT / 두 VM의 패키지 다운로드</text>
+  </g>
+</svg>
