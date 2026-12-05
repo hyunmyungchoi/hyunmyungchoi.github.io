@@ -48,6 +48,8 @@ NAT 쪽 주소는 자동으로 받도록 뒀고 기존 주소인 `192.168.147.15
 
 ## 앱 VM에서 JAR를 어떻게 실행할까?
 
+### 앱 VM에는 왜 JRE만 설치했을까?
+
 앱 VM에 복사한 파일의 실행 경로는 `/opt/promotion/promotion.jar`로 정했다. 처음에는 IntelliJ에서 쓰던 JDK를 서버에도 설치해야 하는 줄 알았다. JRE는 자바 프로그램을 실행하는 환경이고, JDK는 실행 환경에 더해 소스 코드를 컴파일하는 `javac` 같은 개발 도구도 제공한다. Windows에서 이미 JAR를 빌드했으니 앱 VM에서는 `java -jar`로 실행할 수 있는 Java 17 JRE면 충분했다. 웹 요청을 받을 Tomcat도 이 JAR에 들어 있다.
 
 <details>
@@ -59,22 +61,44 @@ Ubuntu가 보여 준 것은 방금 입력한 `java` 명령을 제공하는 패�
 
 </details>
 
-**어차피 `java -jar`로 실행하는데 왜 서비스로 등록했을까?** SSH 터미널에서 직접 실행한다면 같은 셸에서 `export`로 `DB_URL`을 설정한 뒤 JAR를 띄울 수 있다. 다만 이렇게 실행한 앱은 SSH 연결을 끊을 때 함께 종료될 수 있다. 내가 로그아웃한 뒤에도 구매자가 주문할 수 있도록 앱 실행을 `systemd`에 맡겼다.
+### 어차피 `java -jar`로 실행하는데 왜 서비스로 등록했을까?
 
-먼저 앱 VM의 `/etc/promotion/promotion.env`에 새 DB 주소를 적었다.
+앱 VM에서 JAR를 직접 실행하는 방법은 간단하다. SSH로 접속한 터미널에서 DB 접속에 쓸 환경변수를 `export`한 뒤 다음 명령을 입력하면 된다.
+
+```bash
+java -jar /opt/promotion/promotion.jar
+```
+
+이렇게 띄우면 Java 프로세스가 그 터미널에서 실행된다. `Ctrl+C`를 누르면 앱이 멈추고, SSH 연결을 끊을 때도 함께 종료될 수 있다. 배포를 마치고 내가 로그아웃한 뒤에도 구매자는 주문할 수 있어야 했다. 그래서 같은 `java -jar` 명령을 앱 VM의 서비스 관리자 `systemd`가 실행하고 관리하도록 했다.
+
+### `promotion`이라는 서비스 이름 등록하기
+
+앱 VM의 `/etc/systemd/system/`에 `promotion.service`라는 파일을 만들었다. **명령어는 `systemctl`이고, `promotion`은 이 파일로 정의한 서비스의 이름이다.** `systemctl`로 서비스를 시작할 때는 파일 이름 끝의 `.service`를 생략할 수 있다.
+
+파일의 `[Service]` 부분에는 터미널에서 직접 입력하던 실행 명령과, 그 명령에 전달할 환경변수 파일의 경로를 적었다.
+
+```ini
+[Service]
+ExecStart=/usr/bin/java -jar /opt/promotion/promotion.jar
+EnvironmentFile=/etc/promotion/promotion.env
+```
+
+`ExecStart`는 앱을 어떤 명령으로 띄울지 정한다. `EnvironmentFile`은 그때 사용할 DB 접속 정보를 어디서 읽을지 정한다. 이 경로에 있는 `/etc/promotion/promotion.env`에는 DB 계정과 비밀번호를 설정했고, 주소는 앞에서 바꾼 `.21`로 적었다.
 
 ```ini
 DB_URL=jdbc:postgresql://192.168.147.21:5432/promotion
 ```
 
-그다음 `/etc/systemd/system/promotion.service`의 `[Service]`에 두 줄을 넣었다. 첫 줄은 환경변수를 읽을 파일을, 둘째 줄은 앱을 시작할 명령을 지정한다.
+### 새 서비스 설정을 읽고 처음 실행하기
 
-```ini
-EnvironmentFile=/etc/promotion/promotion.env
-ExecStart=/usr/bin/java -jar /opt/promotion/promotion.jar
+두 파일을 준비한 뒤 앱 VM에서 다음 두 명령을 차례로 실행했다.
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl start promotion
 ```
 
-`sudo systemctl daemon-reload`로 새 서비스 정의를 읽힌 뒤 `sudo systemctl start promotion`으로 앱을 시작했다. 이때 `systemd`는 파일에서 읽은 `DB_URL`을 Java 프로세스에 전달한다. Spring Boot는 시작할 때 이 값을 DB 주소로 쓰고, 값이 없을 때만 `application.yml`의 기본값인 `.150`을 쓴다. **이번 실행에서는 같은 JAR가 새 주소인 `.21`을 읽으므로 다시 빌드할 필요가 없었다.**
+첫 줄에서 `systemd`가 새로 만든 서비스 정의를 읽는다. 둘째 줄에서 `promotion.service`를 시작하면 `systemd`가 환경변수 파일을 읽고 그 값을 Java 프로세스에 전달한다. Spring Boot는 시작할 때 `DB_URL`이 있으면 그 주소를 쓰고, 없으면 `application.yml`의 기본값인 `.150`을 쓴다. **같은 JAR라도 이번 실행에서는 `.21`을 읽기 때문에 다시 빌드할 필요가 없었다.**
 
 ## JAR를 올렸는데 왜 웹 화면은 열리지 않았을까?
 
