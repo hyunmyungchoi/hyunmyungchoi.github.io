@@ -8,7 +8,7 @@ date: 2026-12-02
 order: 4
 ---
 
-[3편](promotion-order-flow.md)까지는 Windows에서 IntelliJ로 프로모션 앱을 실행했다. 쿠폰 기능을 붙이기 전에 앱을 새 VM으로 옮겨 보기로 했다. 새 VM에서도 기존 PostgreSQL에 저장된 주문을 읽을 수 있을까? 그 주문을 취소한 뒤 앱만 다시 시작해도 구매자의 **My orders**와 판매자의 **Cancellation records**에 기록이 남을까?
+[3편](promotion-order-flow.md)까지는 Windows에서 IntelliJ로 프로모션 앱을 실행했다. 쿠폰 기능을 붙이기 전에 앱을 새 VM으로 옮기기로 했다.
 
 VMware에 Ubuntu VM을 한 대 더 만들어 앱을 옮기고, PostgreSQL은 기존 DB VM에서 계속 실행했다.
 
@@ -19,7 +19,7 @@ VMware에 Ubuntu VM을 한 대 더 만들어 앱을 옮기고, PostgreSQL은 기
 
 ![VM 구성도. 안쪽에는 앱 VM과 DB VM이 있고, 오른쪽 아래에는 Windows 호스트(192.168.147.1)가 있다. 두 VM은 VMnet8(NAT)으로 인터넷에 연결된다. Windows는 VMnet1(Host-only)을 통해 앱 192.168.147.20:8080에 접속하고, 앱은 DB 192.168.147.21:5432로 주문을 조회한다.](../images/promotion-4-deployed-topology.svg)
 
-첫 배포는 수동으로 했다. Windows에서 Gradle로 JAR를 빌드하고 로컬 터미널을 키고 `scp` 명령어로 앱 VM에 복사한 뒤, `systemd`에 등록한 서비스로 실행했다. 배포가 끝나면 구매자는 Windows 브라우저에서 `192.168.147.20:8080`을 열고, 앱은 주문을 조회할 때 DB VM의 `192.168.147.21:5432`로 접속한다.
+첫 배포는 수동으로 했다. Windows의 IntelliJ에서 Gradle로 JAR를 빌드했다. 로컬 터미널을 열어 `scp`로 JAR를 앱 VM에 복사한 뒤 `systemd`에 등록한 서비스로 실행했다. 배포가 끝나면 구매자는 Windows 브라우저에서 `192.168.147.20:8080`을 열고, 앱은 주문을 조회할 때 DB VM의 `192.168.147.21:5432`로 접속한다.
 
 ## 기존 DB 주소를 `.150`에서 `.21`로 바꾼 이유
 
@@ -40,13 +40,13 @@ Ubuntu 설치 화면에서 앱 VM 한 대에 IP가 두 개 보인 것도 이 때
 
 시작 주소는 `192.168.147.128`, 끝 주소는 `192.168.147.254`였다. DB에 고정한 `.150`도 그 사이에 있었다. Ubuntu에서 주소를 직접 지정해도 VMware의 DHCP 할당 범위에서 그 주소가 빠지지는 않는다. 예를 들어 DB VM을 꺼 둔 동안 새 VM이 `.150`을 할당받으면, 나중에 DB VM을 켰을 때 두 VM의 주소가 겹칠 수 있다. 그 가능성을 피하려고 DB 주소를 할당 범위 밖인 `192.168.147.21`로 옮겼다.
 
-네트워크 설정을 적용하자 `.150`으로 열어 둔 터미널 세션이 끊겼다. 그와 동시에 PostgreSQL의 설정 파일을 바꿔야 되지 않나? 생각이 들었고 DB VM에서 확인한 두 줄에는 서로 다른 주소가 찍혀 있었다.
+네트워크 설정을 적용하자 `.150`으로 열어 둔 터미널 세션이 끊겼다.
 
-![DB VM의 Netplan 설정에는 192.168.147.21/24가 저장돼 있지만, PostgreSQL의 listen_addresses에는 localhost와 이전 주소 192.168.147.150이 남아 있다.](../images/promotion-4-db-listen-address.png)
+![DB VM의 Netplan(VMnet1) 설정에는 192.168.147.21/24가 저장돼 있지만, PostgreSQL의 listen_addresses에는 localhost와 이전 주소 192.168.147.150이 남아 있다.](../images/promotion-4-db-listen-address.png)
 
-위쪽은 Netplan에 저장한 DB VM의 주소이고, 아래쪽의 `listen_addresses`는 PostgreSQL이 접속을 받을 주소다. VM 설정에는 이미 `.21`이 있었지만 PostgreSQL에는 `.150`이 남아 있었다. PostgreSQL이 `.21`에서 접속을 받도록 바꾸고 나니 앱에도 새 주소를 알려 줘야 했다.
+Netplan에는 DB VM의 새 주소 `.21`이 저장돼 있었다. PostgreSQL이 접속 요청을 받을 주소는 `listen_addresses`에서 따로 정한다. 여기에 남아 있던 `.150`을 `.21`로 바꿨다.
 
-## 앱 VM에서 JAR를 어떻게 실행할까?
+## 앱 VM에서 JAR를 실행하기
 
 Windows에서 `scp`로 보낸 JAR는 앱 VM의 홈 디렉터리에 `~/promotion.jar`로 도착했다. 앱 VM에서 다음 명령으로 파일을 `/opt/promotion/promotion.jar`에 복사했다. 이 경로를 나중에 서비스가 실행할 JAR의 위치로 사용했다.
 
@@ -54,7 +54,7 @@ Windows에서 `scp`로 보낸 JAR는 앱 VM의 홈 디렉터리에 `~/promotion.
 sudo install -D -m 644 ~/promotion.jar /opt/promotion/promotion.jar
 ```
 
-### 앱 VM에는 왜 JRE만 설치했을까?
+### JRE와 JDK의 차이점
 
 처음에는 IntelliJ에서 쓰던 JDK를 서버에도 설치해야 하는 줄 알았다. JRE는 자바 프로그램을 실행하는 환경이고, JDK는 실행 환경에 더해 소스 코드를 컴파일하는 `javac` 같은 개발 도구도 제공한다. Windows에서 이미 JAR를 빌드했으니 앱 VM에서는 `java -jar`로 실행할 수 있는 Java 17 JRE면 충분했다. 웹 요청을 받을 Tomcat도 이 JAR에 들어 있다.
 
@@ -67,7 +67,7 @@ Ubuntu가 보여 준 것은 방금 입력한 `java` 명령을 제공하는 패�
 
 </details>
 
-### 어차피 `java -jar`로 실행하는데 왜 서비스로 등록했을까?
+### `java -jar` 직접 실행과 `systemd` 서비스 실행
 
 앱 VM에서 JAR를 직접 실행하는 방법은 간단하다. SSH로 접속한 터미널에서 DB 접속에 쓸 환경변수를 `export`한 뒤 다음 명령을 입력하면 된다.
 
@@ -112,19 +112,19 @@ sudo systemctl start promotion
 
 첫 줄은 `systemd`에 새 서비스 파일을 읽게 한다. 둘째 줄의 `start promotion`은 `start promotion.service`의 줄임 표기다. 앞에서 그 이름으로 저장한 서비스를 시작하면 `systemd`가 환경변수 파일을 읽고 그 값을 Java 프로세스에 전달한다. Spring Boot는 시작할 때 `DB_URL`이 있으면 그 주소를 쓰고, 없으면 `application.yml`의 기본값인 `.150`을 쓴다. **같은 JAR라도 이번 실행에서는 `.21`을 읽기 때문에 다시 빌드할 필요가 없었다.**
 
-## JAR를 올렸는데 왜 웹 화면은 열리지 않았을까?
+## 첫 실행에서 거절된 DB 접속
 
-그런데 브라우저에서 주문 화면이 열리지 않았다. 앱 VM에서 `systemctl status promotion`으로 상태를 확인하니 예상과 다른 두 줄이 찍혀 있었다.
+서비스를 시작했는데 브라우저에서 주문 화면이 열리지 않았다. 앱 VM에서 `systemctl status promotion`으로 상태를 확인했다.
 
 ![첫 기동의 systemctl status 출력. 서비스는 disabled이고, Java 프로세스는 status=1/FAILURE로 종료되어 activating (auto-restart) 상태다.](../images/promotion-4-systemd-status.png)
 
-`status=1/FAILURE`는 Java 프로세스가 오류로 종료됐다는 뜻이다. 첫 기동 당시 서비스에는 앞에서 발췌한 두 줄 외에도 실패한 앱을 다시 시작하는 설정이 있었다. 그래서 상태에 `activating (auto-restart)`가 찍혔다. 위쪽의 `disabled`는 또 다른 설정이다. `start`는 지금 서비스를 켜고, `enable`은 VM이 부팅될 때도 서비스가 시작되도록 등록한다. 캡처를 찍은 때에는 부팅 시 자동 시작이 꺼져 있었다. 당장 웹 화면이 열리지 않은 이유는 Java가 종료되기 직전의 로그에서 찾았다. [systemctl 공식 문서](https://www.freedesktop.org/software/systemd/man/latest/systemctl.html)
+Java 프로세스는 `status=1/FAILURE`로 종료됐다. 당시 서비스에는 실패하면 재시도하는 설정이 있어서 `activating (auto-restart)`가 표시됐다. 위쪽의 `disabled`는 VM 부팅 시 자동 시작이 꺼져 있다는 뜻이다. 프로세스가 종료된 원인은 앱 로그에서 확인했다. [systemctl 공식 문서](https://www.freedesktop.org/software/systemd/man/latest/systemctl.html)
 
 ![앱 로그에서 내장 Tomcat이 시작된 뒤 DB 연결을 시도한다. PostgreSQL이 앱 VM 주소 192.168.147.20에 일치하는 pg_hba.conf 규칙이 없다고 응답한다.](../images/promotion-4-postgres-auth-log.png)
 
-내장 Tomcat을 시작했다는 줄 아래에 PostgreSQL의 응답이 있었다. `no pg_hba.conf entry for host "192.168.147.20"`. 앱 설정에는 DB 주소로 **21**을 넣었는데 왜 오류에는 **20**이 찍혔을까?
+앱 로그에는 `no pg_hba.conf entry for host "192.168.147.20"`이 찍혔다. PostgreSQL이 이 오류를 돌려줬으므로 요청은 이미 `DB_URL`에 지정한 `.21`까지 도달한 상태였다. 오류에 나온 `.20`은 요청을 보낸 앱 VM의 주소였다.
 
-이 문장을 쓴 쪽은 DB였다. 앱은 21번을 찾아갔고, DB에서 보면 접속을 요청한 컴퓨터는 20번이다. 여기까지 응답이 돌아왔으니 확인할 곳도 좁혀졌다. DB VM의 `pg_hba.conf`에서 **20번 앱 VM이 `promotion_owner` 계정으로 `promotion`에 접속할 때** 적용할 인증 규칙이 필요했다.
+DB VM의 `pg_hba.conf`는 들어온 연결에 적용할 인증 규칙을 정한다. `.20`에서 `promotion_owner` 계정으로 `promotion` DB에 접속하는 경우에 맞는 규칙이 없어 다음 한 줄을 추가했다.
 
 ```text
 hostssl  promotion  promotion_owner  192.168.147.20/32  scram-sha-256
@@ -171,8 +171,6 @@ ActiveState=active
 
 이번에 새 VM에서 찾아낸 것은 11월 29일에 접수된 주문이었다. 그 주문에 배포 후 남긴 취소 이력은 Java 프로세스를 다시 띄운 뒤에도 조회됐다. 구매자의 주문 카드와 판매자의 취소 기록을 함께 보니, 앱을 옮긴 시점과 주문에 실제로 변화가 생긴 시점을 구별할 수 있었다.
 
-## 3천 원을 할인하면 판매자는 얼마를 부담할까?
-
-이번 주문에서 판매자가 본 4만 원은 이미 들어온 주문의 금액이다. 같은 티셔츠 두 장에 3천 원 할인 행사를 열려고 한다면, 행사를 공개하기 전에 계산해 보고 싶은 금액이 있다. 구매자가 낼 금액은 3만 7천 원인데, 할인한 3천 원 가운데 내 가게가 부담할 금액은 얼마일까?
+이번 주문의 원래 금액은 4만 원이었다. 같은 티셔츠 두 장에 3천 원 쿠폰을 적용하면 구매자가 낼 금액은 3만 7천 원이다. 판매자는 행사를 공개하기 전에 할인액 중 자기 가게가 부담할 금액도 알아야 한다.
 
 5편에서는 `seller01`로 행사를 만들고, 공개하기 전에 검정 티셔츠 M과 L 한 장씩을 미리 계산해 본다. 판매자가 **구매자의 결제 예정액과 자신의 할인 부담액**을 확인한 뒤 행사를 공개할 수 있도록 하는 것이 다음 기능이다.
