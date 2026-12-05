@@ -130,47 +130,8 @@ DB VM의 `pg_hba.conf`는 들어온 연결에 적용할 인증 규칙을 정한�
 hostssl  promotion  promotion_owner  192.168.147.20/32  scram-sha-256
 ```
 
-`/32`는 앱 VM의 주소 하나를 가리킨다. 이 줄은 그 주소에서 들어온 암호화된 연결에 비밀번호 인증 방식을 지정한다. 규칙을 반영한 뒤 Windows 브라우저에서 앱 VM의 8080번 포트로 접속해 `buyer01`로 로그인했다. [PostgreSQL 16 접속 인증 문서](https://www.postgresql.org/docs/16/auth-pg-hba-conf.html)
+`/32`는 앱 VM의 주소 하나를 가리킨다. 이 줄은 그 주소에서 들어온 암호화된 연결에 비밀번호 인증 방식을 지정한다. [PostgreSQL 16 접속 인증 문서](https://www.postgresql.org/docs/16/auth-pg-hba-conf.html)
 
-## 주문 번호는 같은데 상태가 달랐다
+규칙을 반영한 뒤 Windows 브라우저에서 `http://192.168.147.20:8080`을 열었다. `buyer01`로 로그인하자 구매자 화면이 떴다.
 
-**My orders**에는 **Order #1**, 검정 티셔츠 M과 L 각 한 장, 합계 4만 원이 있었다. 번호도 상품도 3편과 같았다. 그런데 상태는 `Accepted`였고, 주문 1번 카드에는 **Cancel order** 버튼이 남아 있었다.
-
-![새 VM에 배포한 뒤 buyer01의 My orders에서 본 주문 1번. 검정 티셔츠 M과 L 각 한 장의 합계는 40,000원이고 상태는 Accepted다.](../images/promotion-4-vm-buyer-my-orders.png)
-
-`seller01`의 **Store orders**에서 주문 시각을 확인했다. **11월 29일 10시 28분**, 앱을 새 VM에 올린 12월 1일보다 앞선 주문이다. 같은 판매자의 **Cancellation records**는 비어 있었다.
-
-![같은 시점의 seller01 화면. Cancellation records 첫 페이지에는 취소 기록이 한 건도 없다.](../images/promotion-4-vm-seller-cancellations.png)
-
-3편에서 촬영한 주문은 별도 테스트 환경에서 만들었다. 지금 연결한 PostgreSQL에도 1번 주문이 있었지만, 이쪽에서는 구매자가 아직 취소하지 않았다. 배포 전에 넣은 주문을 새 앱에서 읽을 수 있다는 건 확인했다. 취소 이력까지 보존되는지 보려면 **바로 이 주문을 취소하고, 앱을 다시 시작한 뒤 같은 기록을 찾아야 했다.**
-
-## 앱을 다시 켠 뒤에도 남은 한 줄
-
-`buyer01`로 돌아가 주문 1번 카드에서 **Cancel order**를 눌렀다. 두 장이 함께 취소됐고 **My orders**에는 한 건을 취소했다는 안내가 떴다. 주문 카드에는 `Cancelled`와 함께 `Original total ₩40,000`이 표시됐다.
-
-![재시작 전 구매자 화면. Orders cancelled: 1 안내 아래에 주문 1번, 취소 상태, 원래 금액 40,000원과 두 상품이 남아 있다.](../images/promotion-4-before-restart-buyer.png)
-
-판매자의 빈 취소 목록에도 한 줄이 생겼다. `order_id`는 구매자가 본 주문 번호이고, `id`는 이 취소 기록에 붙은 번호다. 이번에는 둘 다 1이었다. 앱을 다시 켠 뒤 대조할 수 있도록 사유 **구매자 요청**과 화면에 찍힌 취소 시각 **2026-12-01 18:44:37.896054**도 함께 확인했다.
-
-![재시작 전 판매자의 Cancellation records. 취소 기록 1번이 주문 1번을 가리키고 사유와 취소 시각이 표시된다.](../images/promotion-4-before-restart-seller.png)
-
-두 계정에서 로그아웃한 뒤 DB VM은 켜 둔 채 앱 VM에서 `sudo systemctl restart promotion`을 실행했다. `systemctl show`로 확인한 새 프로세스의 시작 시각과 상태는 다음과 같았다.
-
-```text
-ExecMainStartTimestamp=Tue 2026-12-01 18:45:40 UTC
-ActiveState=active
-```
-
-`buyer01`로 다시 로그인해 **My orders**를 열었다. 방금 한 건을 취소했다는 안내는 사라졌다. 그 아래에 있던 **주문 1번**은 여전히 `Cancelled`였다. 원래 금액 4만 원도, M과 L을 한 장씩 샀다는 두 줄도 남아 있었다.
-
-![재시작 후 구매자 화면. 일회성 취소 안내가 사라진 자리 아래에 주문 1번과 Cancelled, 원래 금액 40,000원이 보인다.](../images/promotion-4-after-restart-buyer.png)
-
-마지막으로 `seller01`로 로그인해 **Cancellation records**를 열었다. 주문 1번에 연결된 취소 기록은 여전히 한 건이었다. 기록 번호 1, 사유, 소수점 아래 여섯 자리까지 취소 시각도 같았다.
-
-![재시작 후 판매자 화면. 주문 1번의 취소 기록은 한 건이며 기록 ID 1, 구매자 요청, 2026-12-01 18:44:37.896054가 재시작 전과 같다.](../images/promotion-4-after-restart-seller.png)
-
-이번에 새 VM에서 찾아낸 것은 11월 29일에 접수된 주문이었다. 그 주문에 배포 후 남긴 취소 이력은 Java 프로세스를 다시 띄운 뒤에도 조회됐다. 구매자의 주문 카드와 판매자의 취소 기록을 함께 보니, 앱을 옮긴 시점과 주문에 실제로 변화가 생긴 시점을 구별할 수 있었다.
-
-이번 주문의 원래 금액은 4만 원이었다. 같은 티셔츠 두 장에 3천 원 쿠폰을 적용하면 구매자가 낼 금액은 3만 7천 원이다. 판매자는 행사를 공개하기 전에 할인액 중 자기 가게가 부담할 금액도 알아야 한다.
-
-5편에서는 `seller01`로 행사를 만들고, 공개하기 전에 검정 티셔츠 M과 L 한 장씩을 미리 계산해 본다. 판매자가 **구매자의 결제 예정액과 자신의 할인 부담액**을 확인한 뒤 행사를 공개할 수 있도록 하는 것이 다음 기능이다.
+5편에서는 검정 티셔츠 두 장을 주문할 때 3천 원 쿠폰을 적용하면 결제 금액이 어떻게 달라지는지 살펴본다.
