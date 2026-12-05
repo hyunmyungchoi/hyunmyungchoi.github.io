@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="680" height="520" viewBox="0 0 680 520" role="img" aria-labelledby="title desc">
   <title id="title">앱 VM과 DB VM을 연결한 두 가상 네트워크</title>
-  <desc id="desc">Windows 호스트 PC 안에서 두 Ubuntu VM이 VMware Workstation의 두 네트워크에 각각 연결된다. 위쪽 VMnet8은 NAT를 통해 인터넷에서 패키지를 받는 경로다. 아래쪽 VMnet1은 Host-only 네트워크다. Windows 호스트 192.168.147.1에서 앱 192.168.147.20의 8080번 포트에 접속하고, 앱은 DB 192.168.147.21의 5432번 포트로 주문을 조회한다.</desc>
+  <desc id="desc">Windows 호스트 PC 안에 앱 VM과 DB VM이 있다. 두 VM은 VMnet8(NAT)으로 인터넷에 연결된다. 바깥 테두리의 192.168.147.1은 이 PC의 VMnet1 어댑터 주소다. Windows에서 VMnet1(Host-only)을 통해 앱 192.168.147.20:8080에 접속하고, 앱은 DB 192.168.147.21:5432로 주문을 조회한다.</desc>
   <style>
     text { font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; fill: #20242a; }
     .ink, .nat, .local { fill: none; stroke-linecap: round; stroke-linejoin: round; }
@@ -52,19 +52,16 @@
   <text x="452" y="286" class="detail">PostgreSQL :5432</text>
 
   <!-- Three peers on VMnet1: the app, the database and the Windows host adapter. -->
-  <path class="local" d="M84 314 L85 397 Q293 394 535 397 L535 420 M406 314 L406 396"/>
-  <g fill="#235ac1"><circle cx="85" cy="397" r="5"/><circle cx="406" cy="396" r="5"/><circle cx="535" cy="420" r="4"/></g>
+  <path class="local" d="M15 397 Q208 395 406 396 L406 314 M85 397 L84 314"/>
+  <g fill="#235ac1"><circle cx="85" cy="397" r="5"/><circle cx="406" cy="396" r="5"/></g>
   <text x="99" y="344" class="detail blue">ens33</text>
   <text x="99" y="374" class="ip">192.168.147.20</text>
   <text x="421" y="344" class="detail blue">ens37</text>
   <text x="421" y="374" class="ip">192.168.147.21</text>
-  <text x="44" y="441" class="label blue">VMnet1 (Host-only)</text>
-  <text x="45" y="470" class="detail blue">웹 접속과 DB 조회</text>
-
-  <g class="ink">
-    <path fill="#f1f6ff" d="M394 437 Q394 433 399 433 L444 434 L444 462 L394 461 Z"/>
-    <path fill="#fff" d="M394 461 L444 462 L452 469 Q421 472 386 469 Z"/>
-  </g>
-  <text x="463" y="447" class="detail" font-weight="700">Windows 호스트</text>
-  <text x="463" y="475" class="ip">192.168.147.1</text>
+  <!-- The endpoint sits on the outer PC boundary. Only the two boxes represent VMs. -->
+  <circle cx="15.5" cy="397" r="6" fill="#fff" stroke="#235ac1" stroke-width="3.6"/>
+  <text x="35" y="437" class="detail blue" font-weight="700">이 PC의 VMnet1 어댑터</text>
+  <text x="35" y="467" class="ip">192.168.147.1</text>
+  <text x="383" y="437" class="label blue">VMnet1 (Host-only)</text>
+  <text x="384" y="467" class="detail blue">웹 접속과 DB 조회</text>
 </svg>

@@ -15,7 +15,7 @@ order: 4
 | 새로 만든 앱 VM | 2개 | 6 GiB | 20 GiB | Java 17, Spring Boot 내장 Tomcat |
 | 기존 DB VM | 2개 | 6 GiB | 20 GiB | PostgreSQL 16, `promotion` DB |
 
-![Windows 호스트 안의 앱 VM과 DB VM은 두 네트워크에 연결돼 있다. 위쪽 VMnet8(NAT)으로 인터넷에서 패키지를 받는다. 아래쪽 VMnet1(Host-only)에서 Windows 호스트 192.168.147.1은 앱 192.168.147.20:8080에 접속하고, 앱은 DB 192.168.147.21:5432로 주문을 조회한다.](../images/promotion-4-deployed-topology.svg)
+![Windows 호스트 PC 안에 앱 VM과 DB VM이 있다. 두 VM은 VMnet8(NAT)으로 인터넷에 연결된다. 바깥 테두리의 192.168.147.1은 이 PC의 VMnet1 어댑터 주소다. Windows에서 VMnet1(Host-only)을 통해 앱 192.168.147.20:8080에 접속하고, 앱은 DB 192.168.147.21:5432로 주문을 조회한다.](../images/promotion-4-deployed-topology.svg)
 
 첫 배포는 수동으로 했다. Windows에서 Gradle로 JAR를 빌드하고 로컬 터미널을 키고 `scp` 명령어로 앱 VM에 복사한 뒤, `systemd`에 등록한 서비스로 실행했다. 배포가 끝나면 구매자는 Windows 브라우저에서 `192.168.147.20:8080`을 열고, 앱은 주문을 조회할 때 DB VM의 `192.168.147.21:5432`로 접속한다.
 
@@ -46,11 +46,7 @@ NAT 쪽 주소는 자동으로 받도록 뒀고 기존 주소인 `192.168.147.15
 
 위쪽은 Netplan에 저장한 DB VM의 주소이고, 아래쪽의 `listen_addresses`는 PostgreSQL이 접속을 받을 주소다. VM 설정에는 이미 `.21`이 있었지만 PostgreSQL에는 `.150`이 남아 있었다. PostgreSQL이 `.21`에서 접속을 받도록 바꾸고 나니 앱에도 새 주소를 알려 줘야 했다.
 
-앱의 `application.yml`에는 Spring Boot가 시작할 때 `DB_URL` 환경변수를 읽고, 값이 없으면 기본값인 `.150`을 쓰도록 해 뒀다. 앱 VM의 터미널에서 직접 실행한다면 같은 셸에서 `export`로 `DB_URL`을 설정한 뒤 `java -jar`를 실행하면 된다. 그러면 Java 프로세스가 그 값을 물려받는다.
-
-이번에는 앱을 `systemd` 서비스로 띄우기로 했다. 앱 VM의 `/etc/promotion/promotion.env`에 `DB_URL=jdbc:postgresql://192.168.147.21:5432/promotion`을 적고, `promotion.service`의 `EnvironmentFile`에 이 파일 경로를 지정했다. 서비스를 시작하면 `systemd`가 파일을 읽어 Java 프로세스에 환경변수를 전달한다. **같은 JAR를 실행해도 Spring Boot가 새 주소인 `.21`을 읽으므로 다시 빌드할 필요가 없었다.**
-
-## JAR를 올렸는데 왜 웹 화면은 열리지 않았을까?
+## 앱 VM에서 JAR를 어떻게 실행할까?
 
 앱 VM에 복사한 파일의 실행 경로는 `/opt/promotion/promotion.jar`로 정했다. 처음에는 IntelliJ에서 쓰던 JDK를 서버에도 설치해야 하는 줄 알았다. JRE는 자바 프로그램을 실행하는 환경이고, JDK는 실행 환경에 더해 소스 코드를 컴파일하는 `javac` 같은 개발 도구도 제공한다. Windows에서 이미 JAR를 빌드했으니 앱 VM에서는 `java -jar`로 실행할 수 있는 Java 17 JRE면 충분했다. 웹 요청을 받을 Tomcat도 이 JAR에 들어 있다.
 
@@ -63,11 +59,26 @@ Ubuntu가 보여 준 것은 방금 입력한 `java` 명령을 제공하는 패�
 
 </details>
 
-**어차피 `java -jar`로 실행하는데 왜 서비스로 등록했을까?** 앱 VM에 SSH로 접속해서 JAR를 직접 실행해도 주문 화면을 띄울 수 있다. 다만 그 터미널에서 실행한 앱은 SSH 연결을 끊으면 함께 종료될 수 있다. 배포를 마치고 내가 로그아웃한 뒤에도 구매자는 주문할 수 있어야 했다.
+**어차피 `java -jar`로 실행하는데 왜 서비스로 등록했을까?** SSH 터미널에서 직접 실행한다면 같은 셸에서 `export`로 `DB_URL`을 설정한 뒤 JAR를 띄울 수 있다. 다만 이렇게 실행한 앱은 SSH 연결을 끊을 때 함께 종료될 수 있다. 내가 로그아웃한 뒤에도 구매자가 주문할 수 있도록 앱 실행을 `systemd`에 맡겼다.
 
-그래서 `promotion.service`에 DB 접속 정보가 담긴 환경변수 파일을 지정하고, `ExecStart`에 `/usr/bin/java -jar /opt/promotion/promotion.jar`를 적었다. `systemctl start promotion`을 실행하면 `systemd`가 이 명령으로 Java를 시작하고 프로세스를 관리한다. 같은 JAR를 실행해도 이제 앱을 띄워 두려고 SSH 연결을 유지할 필요가 없다.
+먼저 앱 VM의 `/etc/promotion/promotion.env`에 새 DB 주소를 적었다.
 
-처음 서비스를 시작한 뒤 `systemctl status promotion`으로 상태를 확인했다. 주문을 받을 준비가 됐는지 보려고 연 화면에 예상과 다른 두 줄이 찍혀 있었다.
+```ini
+DB_URL=jdbc:postgresql://192.168.147.21:5432/promotion
+```
+
+그다음 `/etc/systemd/system/promotion.service`의 `[Service]`에 두 줄을 넣었다. 첫 줄은 환경변수를 읽을 파일을, 둘째 줄은 앱을 시작할 명령을 지정한다.
+
+```ini
+EnvironmentFile=/etc/promotion/promotion.env
+ExecStart=/usr/bin/java -jar /opt/promotion/promotion.jar
+```
+
+`sudo systemctl daemon-reload`로 새 서비스 정의를 읽힌 뒤 `sudo systemctl start promotion`으로 앱을 시작했다. 이때 `systemd`는 파일에서 읽은 `DB_URL`을 Java 프로세스에 전달한다. Spring Boot는 시작할 때 이 값을 DB 주소로 쓰고, 값이 없을 때만 `application.yml`의 기본값인 `.150`을 쓴다. **이번 실행에서는 같은 JAR가 새 주소인 `.21`을 읽으므로 다시 빌드할 필요가 없었다.**
+
+## JAR를 올렸는데 왜 웹 화면은 열리지 않았을까?
+
+그런데 브라우저에서 주문 화면이 열리지 않았다. 앱 VM에서 `systemctl status promotion`으로 상태를 확인하니 예상과 다른 두 줄이 찍혀 있었다.
 
 ![첫 기동의 systemctl status 출력. 서비스는 disabled이고, Java 프로세스는 status=1/FAILURE로 종료되어 activating (auto-restart) 상태다.](../images/promotion-4-systemd-status.png)
 
