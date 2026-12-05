@@ -8,7 +8,9 @@ date: 2026-12-02
 order: 4
 ---
 
-3편까지 프로모션 앱은 Windows에서 IntelliJ로 실행했다. 이제는 VM에서 APP 배포를 해 볼 차례이다. 그래서 계획한 대로 VMware에 Ubuntu VM을 한 대 더 만들고 앱을 그쪽으로 옮겼다. 주문을 보관하는 PostgreSQL은 기존 VM에서 계속 실행했다.
+[3편](promotion-order-flow.md)까지는 Windows에서 IntelliJ로 프로모션 앱을 실행했다. 쿠폰 기능을 붙이기 전에 앱을 새 VM으로 옮겨 보기로 했다. 새 VM에서도 기존 PostgreSQL에 저장된 주문을 읽을 수 있을까? 그 주문을 취소한 뒤 앱만 다시 시작해도 구매자의 **My orders**와 판매자의 **Cancellation records**에 기록이 남을까?
+
+VMware에 Ubuntu VM을 한 대 더 만들어 앱을 옮기고, PostgreSQL은 기존 DB VM에서 계속 실행했다.
 
 | 구분 | vCPU | 메모리 | 가상 디스크 | 실행한 서비스 |
 |---|---|---|---|---|
@@ -18,8 +20,6 @@ order: 4
 ![VM 구성도. 안쪽에는 앱 VM과 DB VM이 있고, 오른쪽 아래에는 Windows 호스트(192.168.147.1)가 있다. 두 VM은 VMnet8(NAT)으로 인터넷에 연결된다. Windows는 VMnet1(Host-only)을 통해 앱 192.168.147.20:8080에 접속하고, 앱은 DB 192.168.147.21:5432로 주문을 조회한다.](../images/promotion-4-deployed-topology.svg)
 
 첫 배포는 수동으로 했다. Windows에서 Gradle로 JAR를 빌드하고 로컬 터미널을 키고 `scp` 명령어로 앱 VM에 복사한 뒤, `systemd`에 등록한 서비스로 실행했다. 배포가 끝나면 구매자는 Windows 브라우저에서 `192.168.147.20:8080`을 열고, 앱은 주문을 조회할 때 DB VM의 `192.168.147.21:5432`로 접속한다.
-
-마지막에는 [3편](promotion-order-flow.md)에서처럼 구매자의 **My orders**와 판매자의 **Cancellation records**를 열어 보기로 했다. 새 앱에서 배포 전 주문을 읽을 수 있는지, 그 주문을 취소하고 앱만 다시 시작해도 양쪽 화면에 같은 기록이 남는지 확인하고 싶었다.
 
 ## 기존 DB 주소를 `.150`에서 `.21`로 바꾼 이유
 
@@ -48,9 +48,15 @@ NAT 쪽 주소는 자동으로 받도록 뒀고 기존 주소인 `192.168.147.15
 
 ## 앱 VM에서 JAR를 어떻게 실행할까?
 
+Windows에서 `scp`로 보낸 JAR는 앱 VM의 홈 디렉터리에 `~/promotion.jar`로 도착했다. 앱 VM에서 다음 명령으로 파일을 `/opt/promotion/promotion.jar`에 복사했다. 이 경로를 나중에 서비스가 실행할 JAR의 위치로 사용했다.
+
+```bash
+sudo install -D -m 644 ~/promotion.jar /opt/promotion/promotion.jar
+```
+
 ### 앱 VM에는 왜 JRE만 설치했을까?
 
-앱 VM에 복사한 파일의 실행 경로는 `/opt/promotion/promotion.jar`로 정했다. 처음에는 IntelliJ에서 쓰던 JDK를 서버에도 설치해야 하는 줄 알았다. JRE는 자바 프로그램을 실행하는 환경이고, JDK는 실행 환경에 더해 소스 코드를 컴파일하는 `javac` 같은 개발 도구도 제공한다. Windows에서 이미 JAR를 빌드했으니 앱 VM에서는 `java -jar`로 실행할 수 있는 Java 17 JRE면 충분했다. 웹 요청을 받을 Tomcat도 이 JAR에 들어 있다.
+처음에는 IntelliJ에서 쓰던 JDK를 서버에도 설치해야 하는 줄 알았다. JRE는 자바 프로그램을 실행하는 환경이고, JDK는 실행 환경에 더해 소스 코드를 컴파일하는 `javac` 같은 개발 도구도 제공한다. Windows에서 이미 JAR를 빌드했으니 앱 VM에서는 `java -jar`로 실행할 수 있는 Java 17 JRE면 충분했다. 웹 요청을 받을 Tomcat도 이 JAR에 들어 있다.
 
 <details>
 <summary>Ubuntu에서 java를 찾았더니 JRE가 나왔던 화면</summary>
@@ -73,9 +79,15 @@ java -jar /opt/promotion/promotion.jar
 
 ### `promotion`이라는 서비스 이름 등록하기
 
-앱 VM의 `/etc/systemd/system/`에 `promotion.service`라는 파일을 만들었다. **명령어는 `systemctl`이고, `promotion`은 이 파일로 정의한 서비스의 이름이다.** `systemctl`로 서비스를 시작할 때는 파일 이름 끝의 `.service`를 생략할 수 있다.
+앱 VM의 터미널에서 다음 명령으로 새 서비스 파일을 열었다.
 
-파일의 `[Service]` 부분에는 터미널에서 직접 입력하던 실행 명령과, 그 명령에 전달할 환경변수 파일의 경로를 적었다.
+```bash
+sudo nano /etc/systemd/system/promotion.service
+```
+
+**서비스 이름을 정하는 곳은 바로 이 경로의 파일명이다.** `promotion`은 내가 고른 이름이고, `.service`는 systemd가 서비스로 다루는 파일에 붙는 확장자다. 이 이름으로 저장하면 서비스의 전체 이름은 `promotion.service`가 된다.
+
+서비스 파일의 `[Service]` 설정 가운데 JAR 실행과 DB 접속에 쓰이는 두 줄을 옮기면 다음과 같다.
 
 ```ini
 [Service]
@@ -98,7 +110,7 @@ sudo systemctl daemon-reload
 sudo systemctl start promotion
 ```
 
-첫 줄에서 `systemd`가 새로 만든 서비스 정의를 읽는다. 둘째 줄에서 `promotion.service`를 시작하면 `systemd`가 환경변수 파일을 읽고 그 값을 Java 프로세스에 전달한다. Spring Boot는 시작할 때 `DB_URL`이 있으면 그 주소를 쓰고, 없으면 `application.yml`의 기본값인 `.150`을 쓴다. **같은 JAR라도 이번 실행에서는 `.21`을 읽기 때문에 다시 빌드할 필요가 없었다.**
+첫 줄은 `systemd`에 새 서비스 파일을 읽게 한다. 둘째 줄의 `start promotion`은 `start promotion.service`의 줄임 표기다. 앞에서 그 이름으로 저장한 서비스를 시작하면 `systemd`가 환경변수 파일을 읽고 그 값을 Java 프로세스에 전달한다. Spring Boot는 시작할 때 `DB_URL`이 있으면 그 주소를 쓰고, 없으면 `application.yml`의 기본값인 `.150`을 쓴다. **같은 JAR라도 이번 실행에서는 `.21`을 읽기 때문에 다시 빌드할 필요가 없었다.**
 
 ## JAR를 올렸는데 왜 웹 화면은 열리지 않았을까?
 
@@ -106,7 +118,7 @@ sudo systemctl start promotion
 
 ![첫 기동의 systemctl status 출력. 서비스는 disabled이고, Java 프로세스는 status=1/FAILURE로 종료되어 activating (auto-restart) 상태다.](../images/promotion-4-systemd-status.png)
 
-`activating (auto-restart)` 아래에 `status=1/FAILURE`가 있었다. Java는 이미 한 번 종료됐고 `systemd`가 다시 시작하려는 중이었다. 위쪽의 `disabled`는 또 다른 설정이다. `start`는 지금 서비스를 켜고, `enable`은 VM이 부팅될 때도 서비스가 시작되도록 등록한다. 캡처를 찍은 때에는 부팅 시 자동 시작이 꺼져 있었다. 당장 웹 화면이 열리지 않은 이유는 Java가 종료되기 직전의 로그에서 찾았다. [systemctl 공식 문서](https://www.freedesktop.org/software/systemd/man/latest/systemctl.html)
+`status=1/FAILURE`는 Java 프로세스가 오류로 종료됐다는 뜻이다. 첫 기동 당시 서비스에는 앞에서 발췌한 두 줄 외에도 실패한 앱을 다시 시작하는 설정이 있었다. 그래서 상태에 `activating (auto-restart)`가 찍혔다. 위쪽의 `disabled`는 또 다른 설정이다. `start`는 지금 서비스를 켜고, `enable`은 VM이 부팅될 때도 서비스가 시작되도록 등록한다. 캡처를 찍은 때에는 부팅 시 자동 시작이 꺼져 있었다. 당장 웹 화면이 열리지 않은 이유는 Java가 종료되기 직전의 로그에서 찾았다. [systemctl 공식 문서](https://www.freedesktop.org/software/systemd/man/latest/systemctl.html)
 
 ![앱 로그에서 내장 Tomcat이 시작된 뒤 DB 연결을 시도한다. PostgreSQL이 앱 VM 주소 192.168.147.20에 일치하는 pg_hba.conf 규칙이 없다고 응답한다.](../images/promotion-4-postgres-auth-log.png)
 
@@ -122,7 +134,7 @@ hostssl  promotion  promotion_owner  192.168.147.20/32  scram-sha-256
 
 ## 주문 번호는 같은데 상태가 달랐다
 
-**My orders**에는 **Order #1**, 검정 티셔츠 M과 L 각 한 장, 합계 4만 원이 있었다. 번호도 상품도 3편과 같았다. 그런데 상태는 `Accepted`였고 **Cancel order #1** 버튼도 남아 있었다.
+**My orders**에는 **Order #1**, 검정 티셔츠 M과 L 각 한 장, 합계 4만 원이 있었다. 번호도 상품도 3편과 같았다. 그런데 상태는 `Accepted`였고, 주문 1번 카드에는 **Cancel order** 버튼이 남아 있었다.
 
 ![새 VM에 배포한 뒤 buyer01의 My orders에서 본 주문 1번. 검정 티셔츠 M과 L 각 한 장의 합계는 40,000원이고 상태는 Accepted다.](../images/promotion-4-vm-buyer-my-orders.png)
 
@@ -134,7 +146,7 @@ hostssl  promotion  promotion_owner  192.168.147.20/32  scram-sha-256
 
 ## 앱을 다시 켠 뒤에도 남은 한 줄
 
-`buyer01`로 돌아가 **Cancel order #1**을 눌렀다. 두 장이 함께 취소됐고 **My orders**에는 한 건을 취소했다는 안내가 떴다. 주문 카드에는 `Cancelled`와 함께 `Original total ₩40,000`이 표시됐다.
+`buyer01`로 돌아가 주문 1번 카드에서 **Cancel order**를 눌렀다. 두 장이 함께 취소됐고 **My orders**에는 한 건을 취소했다는 안내가 떴다. 주문 카드에는 `Cancelled`와 함께 `Original total ₩40,000`이 표시됐다.
 
 ![재시작 전 구매자 화면. Orders cancelled: 1 안내 아래에 주문 1번, 취소 상태, 원래 금액 40,000원과 두 상품이 남아 있다.](../images/promotion-4-before-restart-buyer.png)
 
