@@ -104,7 +104,17 @@ sudo systemctl start promotion
 
 ## 첫 실행에서 거절된 DB 접속
 
-첫 배포 때는 서비스를 시작해도 브라우저에서 주문 화면이 열리지 않았다. 앱 VM에서 `systemctl status promotion`을 실행하자 Java 프로세스가 `status=1/FAILURE`로 종료돼 재시도 중이었다. 앱 로그에는 `no pg_hba.conf entry for host "192.168.147.20"`이 찍혔다. DB VM(`.21`)의 PostgreSQL이 오류를 돌려줬으니 요청은 이미 DB에 도달했다. 오류에 나온 `.20`은 접속을 요청한 앱 VM의 주소였다.
+첫 배포 때는 기존 DB VM(`.21`)에 연결하는 과정에서 앱이 종료돼 주문 화면이 열리지 않았다. 아래 두 화면은 DB 주소를 `.22`로 바꾼 뒤 같은 오류를 다시 확인했을 때 찍었다.
+
+앱 VM에서 `systemctl status promotion`을 열어 보니 Java 프로세스가 `status=1/FAILURE`로 종료됐고, 서비스는 `activating (auto-restart)` 상태로 다음 실행을 기다리고 있었다.
+
+![앱 VM의 promotion.service 상태. Java 프로세스가 status=1/FAILURE로 종료됐고 서비스는 activating (auto-restart) 상태다.](../images/promotion-4-app-retry-status.png)
+
+종료 원인은 앱 VM의 서비스 로그(`sudo journalctl -u promotion.service`)에서 확인했다. 내장 Tomcat이 8080번 포트를 초기화한 뒤, DB 연결을 시도하는 대목에 PostgreSQL의 응답이 찍혔다.
+
+![앱 로그에서 Tomcat과 HikariPool이 시작된 뒤 PostgreSQL이 앱 VM 192.168.147.20의 promotion_owner 계정으로 promotion DB에 접속할 때 일치하는 pg_hba.conf 규칙이 없다고 응답한다.](../images/promotion-4-app-hba-error.png)
+
+`no pg_hba.conf entry for host "192.168.147.20"`에서 `.20`은 요청을 보낸 앱 VM의 주소다. PostgreSQL이 이 오류를 돌려줬으니 요청은 DB까지 도달한 상태였다.
 
 DB VM의 `pg_hba.conf`는 들어온 연결에 적용할 인증 규칙을 정한다. `.20`에서 `promotion_owner` 계정으로 `promotion` DB에 접속하는 경우에 맞는 규칙이 없어 이 파일을 열었다.
 
@@ -114,7 +124,7 @@ DB VM의 `pg_hba.conf`는 들어온 연결에 적용할 인증 규칙을 정한�
 
 ![pg_hba.conf의 마지막 줄. hostssl 규칙에 데이터베이스 promotion, 계정 promotion_owner, 앱 VM 주소 192.168.147.20/32와 인증 방식 scram-sha-256이 표시돼 있다.](../images/promotion-4-hba-rule.png)
 
-앱 VM에서 `systemctl status promotion --no-pager`로 서비스 상태를 확인했다. 아래는 `.22`로 연결하도록 설정한 뒤의 화면이다. `Loaded` 줄의 `enabled`는 앱 VM이 부팅될 때 서비스를 시작하도록 설정했다는 뜻이고, `Active` 줄의 `active (running)`은 지금 Java 프로세스가 실행 중이라는 뜻이다.
+앱 VM에서 `systemctl status promotion --no-pager`로 서비스 상태를 확인했다. 아래는 오류를 재현하기 전에 찍은 정상 상태 화면이다. 이때도 앱의 DB 주소는 `.22`였다. `Loaded` 줄의 `enabled`는 앱 VM이 부팅될 때 서비스를 시작하도록 설정했다는 뜻이고, `Active` 줄의 `active (running)`은 지금 Java 프로세스가 실행 중이라는 뜻이다.
 
 ![앱 VM에서 확인한 promotion.service 상태. Loaded 줄에 enabled, Active 줄에 active (running)이 표시되고 Java가 /opt/promotion/promotion.jar를 실행 중이다.](../images/promotion-4-service-running.png)
 
