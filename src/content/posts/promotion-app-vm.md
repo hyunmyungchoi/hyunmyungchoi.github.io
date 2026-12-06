@@ -77,27 +77,19 @@ java -jar /opt/promotion/promotion.jar
 
 ### `promotion`이라는 서비스 이름 등록하기
 
-앱 VM의 터미널에서 다음 명령으로 새 서비스 파일을 열었다.
+앱 VM에서 `sudo nano /etc/systemd/system/promotion.service`로 서비스 파일을 열었다.
 
-```bash
-sudo nano /etc/systemd/system/promotion.service
-```
+![앱 VM의 deploy 계정에서 nano로 /etc/systemd/system/promotion.service를 여는 명령.](../images/promotion-4-service-open.png)
 
 **서비스 이름을 정하는 곳은 바로 이 경로의 파일명이다.** `promotion`은 내가 고른 이름이고, `.service`는 systemd가 서비스로 다루는 파일에 붙는 확장자다. 이 이름으로 저장하면 서비스의 전체 이름은 `promotion.service`가 된다.
 
-서비스 파일의 `[Service]` 설정 가운데 JAR 실행과 DB 접속에 쓰이는 두 줄을 옮기면 다음과 같다.
+![promotion.service의 전체 설정. User는 deploy, WorkingDirectory는 /opt/promotion이다. EnvironmentFile은 promotion.env를 가리키고 ExecStart는 Java로 promotion.jar를 실행한다.](../images/promotion-4-service-unit.png)
 
-```ini
-[Service]
-ExecStart=/usr/bin/java -jar /opt/promotion/promotion.jar
-EnvironmentFile=/etc/promotion/promotion.env
-```
+`[Service]`의 `ExecStart`에는 `/usr/bin/java -jar /opt/promotion/promotion.jar`를 적었다. 그 위의 `EnvironmentFile`은 이 명령에 전달할 DB 접속 정보를 `/etc/promotion/promotion.env`에서 읽도록 한다.
 
-`ExecStart`는 앱을 어떤 명령으로 띄울지 정한다. `EnvironmentFile`은 그때 사용할 DB 접속 정보를 어디서 읽을지 정한다. 이 경로에 있는 `/etc/promotion/promotion.env`에는 DB 계정과 비밀번호를 설정했고, 주소는 앞에서 바꾼 `.21`로 적었다.
+첫 배포에서 `DB_URL`은 기존 DB VM인 `.21`을 가리켰다. 이후 DB VM을 새로 만들면서 주소를 `.22`로 바꿨다. 아래는 그때 앱 VM에 저장한 환경변수 파일이다.
 
-```ini
-DB_URL=jdbc:postgresql://192.168.147.21:5432/promotion
-```
+![앱 VM의 promotion.env에 적힌 DB_URL은 jdbc:postgresql://192.168.147.22:5432/promotion이고, DB_USERNAME은 promotion_owner다.](../images/promotion-4-env-db-endpoint.png)
 
 ### 새 서비스 설정을 읽고 처음 실행하기
 
@@ -108,28 +100,24 @@ sudo systemctl daemon-reload
 sudo systemctl start promotion
 ```
 
-첫 줄은 `systemd`에 새 서비스 파일을 읽게 한다. 둘째 줄의 `start promotion`은 `start promotion.service`의 줄임 표기다. 앞에서 그 이름으로 저장한 서비스를 시작하면 `systemd`가 환경변수 파일을 읽고 그 값을 Java 프로세스에 전달한다. Spring Boot는 시작할 때 `DB_URL`이 있으면 그 주소를 쓰고, 없으면 `application.yml`의 기본값인 `.150`을 쓴다. **같은 JAR라도 이번 실행에서는 `.21`을 읽기 때문에 다시 빌드할 필요가 없었다.**
+첫 줄은 `systemd`에 새 서비스 파일을 읽게 한다. 둘째 줄의 `start promotion`은 `start promotion.service`의 줄임 표기다. 서비스를 시작하면 `systemd`가 환경변수 파일을 읽고 그 값을 Java 프로세스에 전달한다. Spring Boot는 시작할 때 `DB_URL`이 있으면 그 주소를 쓰고, 없으면 `application.yml`의 기본값인 `.150`을 쓴다. **DB 주소를 바꿀 때는 환경변수 파일을 수정하고 서비스를 재시작하면 같은 JAR로 새 DB에 연결할 수 있다.**
 
 ## 첫 실행에서 거절된 DB 접속
 
-서비스를 시작했는데 브라우저에서 주문 화면이 열리지 않았다. 앱 VM에서 `systemctl status promotion`으로 상태를 확인했다.
+첫 배포 때는 서비스를 시작해도 브라우저에서 주문 화면이 열리지 않았다. 앱 VM에서 `systemctl status promotion`을 실행하자 Java 프로세스가 `status=1/FAILURE`로 종료돼 재시도 중이었다. 앱 로그에는 `no pg_hba.conf entry for host "192.168.147.20"`이 찍혔다. DB VM(`.21`)의 PostgreSQL이 오류를 돌려줬으니 요청은 이미 DB에 도달했다. 오류에 나온 `.20`은 접속을 요청한 앱 VM의 주소였다.
 
-![첫 기동의 systemctl status 출력. 서비스는 disabled이고, Java 프로세스는 status=1/FAILURE로 종료되어 activating (auto-restart) 상태다.](../images/promotion-4-systemd-status.png)
+DB VM의 `pg_hba.conf`는 들어온 연결에 적용할 인증 규칙을 정한다. `.20`에서 `promotion_owner` 계정으로 `promotion` DB에 접속하는 경우에 맞는 규칙이 없어 이 파일을 열었다.
 
-Java 프로세스는 `status=1/FAILURE`로 종료됐다. 당시 서비스에는 실패하면 재시도하는 설정이 있어서 `activating (auto-restart)`가 표시됐다. 위쪽의 `disabled`는 VM 부팅 시 자동 시작이 꺼져 있다는 뜻이다. 프로세스가 종료된 원인은 앱 로그에서 확인했다. [systemctl 공식 문서](https://www.freedesktop.org/software/systemd/man/latest/systemctl.html)
+![DB VM의 dbops 계정에서 /etc/postgresql/16/main/pg_hba.conf를 nano로 여는 명령.](../images/promotion-4-hba-open.png)
 
-![앱 로그에서 내장 Tomcat이 시작된 뒤 DB 연결을 시도한다. PostgreSQL이 앱 VM 주소 192.168.147.20에 일치하는 pg_hba.conf 규칙이 없다고 응답한다.](../images/promotion-4-postgres-auth-log.png)
+아래는 새 DB VM에도 적용한 규칙이다. 마지막 줄의 `192.168.147.20/32`는 앱 VM 한 대를 가리킨다. 그 주소에서 `promotion_owner` 계정으로 `promotion` DB에 접속할 때 암호화된 연결(`hostssl`)을 사용하고, `scram-sha-256` 방식으로 비밀번호를 인증하도록 했다. [PostgreSQL 16 접속 인증 문서](https://www.postgresql.org/docs/16/auth-pg-hba-conf.html)
 
-앱 로그에는 `no pg_hba.conf entry for host "192.168.147.20"`이 찍혔다. PostgreSQL이 이 오류를 돌려줬으므로 요청은 이미 `DB_URL`에 지정한 `.21`까지 도달한 상태였다. 오류에 나온 `.20`은 요청을 보낸 앱 VM의 주소였다.
+![pg_hba.conf의 마지막 줄. hostssl 규칙에 데이터베이스 promotion, 계정 promotion_owner, 앱 VM 주소 192.168.147.20/32와 인증 방식 scram-sha-256이 표시돼 있다.](../images/promotion-4-hba-rule.png)
 
-DB VM의 `pg_hba.conf`는 들어온 연결에 적용할 인증 규칙을 정한다. `.20`에서 `promotion_owner` 계정으로 `promotion` DB에 접속하는 경우에 맞는 규칙이 없어 다음 한 줄을 추가했다.
+앱 VM에서 `systemctl status promotion --no-pager`로 서비스 상태를 확인했다. 아래는 `.22`로 연결하도록 설정한 뒤의 화면이다. `Loaded` 줄의 `enabled`는 앱 VM이 부팅될 때 서비스를 시작하도록 설정했다는 뜻이고, `Active` 줄의 `active (running)`은 지금 Java 프로세스가 실행 중이라는 뜻이다.
 
-```text
-hostssl  promotion  promotion_owner  192.168.147.20/32  scram-sha-256
-```
+![앱 VM에서 확인한 promotion.service 상태. Loaded 줄에 enabled, Active 줄에 active (running)이 표시되고 Java가 /opt/promotion/promotion.jar를 실행 중이다.](../images/promotion-4-service-running.png)
 
-`/32`는 앱 VM의 주소 하나를 가리킨다. 이 줄은 그 주소에서 들어온 암호화된 연결에 비밀번호 인증 방식을 지정한다. [PostgreSQL 16 접속 인증 문서](https://www.postgresql.org/docs/16/auth-pg-hba-conf.html)
-
-규칙을 반영한 뒤 Windows 브라우저에서 `http://192.168.147.20:8080`을 열었다. `buyer01`로 로그인하자 구매자 화면이 떴다.
+Windows 브라우저에서 `http://192.168.147.20:8080`을 열고 `buyer01`로 로그인하자 구매자 화면이 떴다.
 
 5편에서는 검정 티셔츠 두 장을 주문할 때 3천 원 쿠폰을 적용하면 결제 금액이 어떻게 달라지는지 살펴본다.
