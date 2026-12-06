@@ -8,9 +8,7 @@ date: 2026-12-02
 order: 4
 ---
 
-[3편](promotion-order-flow.md)까지는 Windows에서 IntelliJ로 프로모션 앱을 실행했다. 쿠폰 기능을 붙이기 전에 앱을 새 VM으로 옮기기로 했다.
-
-VMware에 Ubuntu VM을 한 대 더 만들어 앱을 옮기고, PostgreSQL은 기존 DB VM에서 계속 실행했다.
+쿠폰 기능을 추가하기 전에 인텔리제이를 켜 두지 않아도 브라우저에서 [3편에서 만든 주문 앱](promotion-order-flow.md)을 열 수 있도록 했다. PostgreSQL은 기존 DB VM에 두고, Windows에서 빌드한 JAR를 새 Ubuntu VM에 올렸다.
 
 | 구분 | vCPU | 메모리 | 가상 디스크 | 실행한 서비스 |
 |---|---|---|---|---|
@@ -19,7 +17,7 @@ VMware에 Ubuntu VM을 한 대 더 만들어 앱을 옮기고, PostgreSQL은 기
 
 ![VM 구성도. 안쪽에는 앱 VM과 DB VM이 있고, 오른쪽 아래에는 Windows 호스트(192.168.147.1)가 있다. 두 VM은 VMnet8(NAT)으로 인터넷에 연결된다. Windows는 VMnet1(Host-only)을 통해 앱 192.168.147.20:8080에 접속하고, 앱은 DB 192.168.147.21:5432로 주문을 조회한다.](../images/promotion-4-deployed-topology.svg)
 
-첫 배포는 수동으로 했다. Windows의 IntelliJ에서 Gradle로 JAR를 빌드했다. 로컬 터미널을 열어 `scp`로 JAR를 앱 VM에 복사한 뒤 `systemd`에 등록한 서비스로 실행했다. 배포가 끝나면 구매자는 Windows 브라우저에서 `192.168.147.20:8080`을 열고, 앱은 주문을 조회할 때 DB VM의 `192.168.147.21:5432`로 접속한다.
+첫 배포는 수동으로 했다. Windows의 인텔리제이에서 Gradle로 JAR를 빌드했다. 로컬 터미널을 열어 `scp`로 JAR를 앱 VM에 복사한 뒤 `systemd`에 등록한 서비스로 실행했다. 배포가 끝나면 구매자는 Windows 브라우저에서 `192.168.147.20:8080`을 열고, 앱은 주문을 조회할 때 DB VM의 `192.168.147.21:5432`로 접속한다.
 
 ## 기존 DB 주소를 `.150`에서 `.21`로 바꾼 이유
 
@@ -56,7 +54,7 @@ sudo install -D -m 644 ~/promotion.jar /opt/promotion/promotion.jar
 
 ### JRE와 JDK의 차이점
 
-처음에는 IntelliJ에서 쓰던 JDK를 서버에도 설치해야 하는 줄 알았다. JRE는 자바 프로그램을 실행하는 환경이고, JDK는 실행 환경에 더해 소스 코드를 컴파일하는 `javac` 같은 개발 도구도 제공한다. Windows에서 이미 JAR를 빌드했으니 앱 VM에서는 `java -jar`로 실행할 수 있는 Java 17 JRE면 충분했다. 웹 요청을 받을 Tomcat도 이 JAR에 들어 있다.
+처음에는 인텔리제이에서 쓰던 JDK를 서버에도 설치해야 하는 줄 알았다. JRE는 자바 프로그램을 실행하는 환경이고, JDK는 실행 환경에 더해 소스 코드를 컴파일하는 `javac` 같은 개발 도구도 제공한다. Windows에서 이미 JAR를 빌드했으니 앱 VM에서는 `java -jar`로 실행할 수 있는 Java 17 JRE면 충분했다. 웹 요청을 받을 Tomcat도 이 JAR에 들어 있다.
 
 <details>
 <summary>Ubuntu에서 java를 찾았더니 JRE가 나왔던 화면</summary>
