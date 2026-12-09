@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="436" viewBox="0 0 720 436" role="img" aria-labelledby="title desc">
+  <title id="title">쿠폰 발급과 행사 중단의 확정 순서</title>
+  <desc id="desc">구매자가 먼저 발급을 요청한 두 경우다. 행사가 먼저 중단되면 쿠폰은 없고, 발급이 먼저 확정되면 쿠폰 한 장이 남는다.</desc>
+  <rect width="720" height="436" rx="14" fill="#f6f7f8"/>
+  <g font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" fill="#1e303c">
+    <text x="28" y="45" font-size="26" font-weight="700">두 경우 모두 구매자가 먼저 요청했다</text>
+    <g fill="#546675" font-size="18">
+      <text x="595" y="44">시간 순서</text>
+      <path d="M586 54h104m-9-6 9 6-9 6" fill="none" stroke="#546675" stroke-width="2"/>
+    </g>
+    <path d="M28 238h664" stroke="#c9d2d8"/>
+    <g font-size="21" font-weight="700">
+      <text x="28" y="98">① 중단이 먼저 확정된 경우</text>
+      <text x="28" y="281">② 발급이 먼저 확정된 경우</text>
+    </g>
+    <g stroke-width="1.6">
+      <g fill="#fff" stroke="#a7b7c3">
+        <rect x="28" y="120" width="172" height="88" rx="8"/>
+        <rect x="28" y="303" width="172" height="88" rx="8"/>
+      </g>
+      <g fill="#fff2e7" stroke="#c78b62">
+        <rect x="274" y="120" width="172" height="88" rx="8"/>
+        <rect x="520" y="303" width="172" height="88" rx="8"/>
+      </g>
+      <rect x="520" y="120" width="172" height="88" rx="8" fill="#e8edf0" stroke="#a0afba"/>
+      <rect x="274" y="303" width="172" height="88" rx="8" fill="#e0f2eb" stroke="#53977f"/>
+    </g>
+    <g stroke="#60717c" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M212 164h49m-10-7 10 7-10 7 M458 164h49m-10-7 10 7-10 7"/>
+      <path d="M212 347h49m-10-7 10 7-10 7 M458 347h49m-10-7 10 7-10 7"/>
+    </g>
+    <g text-anchor="middle">
+      <g font-size="19" fill="#435663">
+        <text x="114" y="152">구매자</text><text x="360" y="152">판매자</text><text x="606" y="152">구매자</text>
+        <text x="114" y="335">구매자</text><text x="360" y="335">구매자</text><text x="606" y="335">판매자</text>
+      </g>
+      <g font-size="23" font-weight="700">
+        <text x="114" y="187">발급 요청</text><text x="360" y="187" fill="#8f451d">중단 확정</text><text x="606" y="187">발급 거절</text>
+        <text x="114" y="370">발급 요청</text><text x="360" y="370" fill="#17654d">발급 확정</text><text x="606" y="370" fill="#8f451d">중단 확정</text>
+        <text x="606" y="98" fill="#526574">쿠폰 0장</text><text x="606" y="281" fill="#17654d">쿠폰 1장</text>
+      </g>
+    </g>
+  </g>
+</svg>
