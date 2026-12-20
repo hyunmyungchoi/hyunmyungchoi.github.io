@@ -24,7 +24,9 @@ order: 6
 
 ## 트랜잭션과 행 잠금의 차이
 
-[트랜잭션](https://www.postgresql.org/docs/16/tutorial-transactions.html)은 쿠폰과 발급 이력을 함께 저장하거나 함께 롤백하는 단위다. [행 잠금](https://www.postgresql.org/docs/16/explicit-locking.html#LOCKING-ROWS)을 걸면 다른 트랜잭션은 그 잠금과 충돌하는 작업을 할 때 기다린다.
+구매자의 발급 요청과 판매자의 중단 요청은 **서로 다른 트랜잭션에서 실행됐다.** [`@Transactional`](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/transaction/annotation/Transactional.html)을 적용한 `issue()`에서는 쿠폰과 발급 이력이 [함께 커밋되거나 롤백된다](https://www.postgresql.org/docs/16/tutorial-transactions.html). `stop()`에서는 행사 상태 변경과 중단 이력이 한 묶음이다.
+
+내가 놓친 건 `@Transactional`만으로는 조회한 행사에 [수정을 막는 행 잠금](https://www.postgresql.org/docs/16/explicit-locking.html#LOCKING-ROWS)이 걸리지 않는다는 점이었다. 그래서 발급 요청이 중단점에 멈춰 있는 동안에도 판매자는 행사 중단을 먼저 커밋할 수 있었다.
 
 PostgreSQL은 [MVCC(Multi-Version Concurrency Control)](https://www.postgresql.org/docs/16/mvcc-intro.html)로 한 행의 여러 버전을 관리한다. 다른 트랜잭션이 행을 수정하는 중에도 일반 조회는 이전에 커밋된 버전을 읽을 수 있다.
 
