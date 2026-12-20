@@ -48,7 +48,9 @@ PostgreSQL은 [MVCC(Multi-Version Concurrency Control)](https://www.postgresql.o
 
 판매자 코드에서 `@Query`는 어떤 행사를 조회할지 정한다. [`@Lock`](https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html)은 이 조회에 적용할 잠금 방식을 지정하는 어노테이션이다. `PESSIMISTIC_WRITE`는 JPA의 비관적 쓰기 잠금 모드다. **행사를 수정하기 전, 조회하는 시점에 이미 해당 행을 잠근다.**
 
-`FOR UPDATE`를 예상했는데 Hibernate가 만든 SQL에는 `FOR NO KEY UPDATE`가 붙었다. [PostgreSQL의 행 잠금 표](https://www.postgresql.org/docs/16/explicit-locking.html#LOCKING-ROWS)를 보니 `FOR NO KEY UPDATE`는 `FOR UPDATE`보다 약해 `FOR KEY SHARE`를 허용한다. 그래도 두 트랜잭션이 같은 행에 `FOR NO KEY UPDATE`를 요청하면 **나중에 온 쪽은 먼저 잠근 쪽이 커밋하거나 롤백할 때까지 기다린다.**
+이 프로젝트에서 사용하는 Hibernate의 `PostgreSQLDialect`는 기본 설정에서 `PESSIMISTIC_WRITE`를 지정한 조회문에 `FOR NO KEY UPDATE`를 붙인다. [SQL을 직접 작성할 때](https://www.postgresql.org/docs/16/sql-select.html)는 `FOR UPDATE`와 `FOR NO KEY UPDATE` 중 하나를 선택할 수 있다.
+
+[PostgreSQL의 행 잠금 표](https://www.postgresql.org/docs/16/explicit-locking.html#LOCKING-ROWS)를 보면 `FOR UPDATE`는 `FOR KEY SHARE`와 충돌하고, `FOR NO KEY UPDATE`는 충돌하지 않는다. 다만 이번 실험처럼 두 트랜잭션이 같은 행에 `FOR NO KEY UPDATE`를 요청하면 **나중에 온 쪽은 먼저 잠근 쪽이 커밋하거나 롤백할 때까지 기다린다.**
 
 | 실험 | 조회 시 잠금 | 먼저 잠근 쪽 | 대기한 SQL | 결과 |
 |---|---|---|---|---|
