@@ -47,7 +47,13 @@ PostgreSQL은 [MVCC(Multi-Version Concurrency Control)](https://www.postgresql.o
 
 ## 잠금 위치와 순서를 바꾼 세 가지 실험
 
-행사 조회에 `PESSIMISTIC_WRITE`를 적용하자 SQL에 `FOR NO KEY UPDATE`가 붙었다.
+먼저 구매자의 `findById()`와 판매자의 `lockManaged()`에 `@Lock(LockModeType.PESSIMISTIC_WRITE)`를 붙였다.
+
+![판매자가 관리하는 행사 한 건을 조회하는 lockManaged()에 @Lock(LockModeType.PESSIMISTIC_WRITE)를 적용한 코드](../images/promotion-6-lock-managed.png)
+
+판매자 코드에서 `@Query`는 어떤 행사를 조회할지 정한다. [`@Lock`](https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html)은 이 조회에 적용할 잠금 방식을 지정하는 어노테이션이다. `PESSIMISTIC_WRITE`는 JPA의 비관적 쓰기 잠금 모드다. **행사를 수정하기 전, 조회하는 시점에 이미 해당 행을 잠근다.**
+
+이번 실험에서 Hibernate가 생성한 SQL에는 `FOR NO KEY UPDATE`가 붙었다. 판매자가 먼저 행사를 잠가도 일반 `SELECT`는 가능하다. 구매자의 `findById()`는 같은 잠금을 요청하므로 판매자가 커밋하거나 롤백할 때까지 기다린다.
 
 | 잠금 조회 | 먼저 잠근 쪽 | 대기한 SQL | 결과 |
 |---|---|---|---|
