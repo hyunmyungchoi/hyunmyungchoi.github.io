@@ -33,9 +33,19 @@ PostgreSQL은 [MVCC(Multi-Version Concurrency Control)](https://www.postgresql.o
 
 판매자가 중단 시각을 저장해도 구매자가 일반 `SELECT`로 읽어 둔 객체의 `stoppedAt`은 비어 있었다. **발급 코드는 중단 전에 읽은 값으로 행사가 진행 중이라고 판단했다.**
 
-## 비관적 잠금을 적용한 세 가지 실험
+## 행사 한 건에 비관적 잠금을 건 이유
 
-행사 조회에 `PESSIMISTIC_WRITE`를 적용하자 SQL에 `FOR NO KEY UPDATE`가 붙었다. 이 잠금도 같은 행에서 서로 충돌한다.
+처음엔 쿠폰을 저장하기 직전에 행사 상태를 한 번 더 조회하면 될 줄 알았다. 그런데 중단점을 마지막 조회 바로 다음 줄에 건다고 생각해 보니, 그때도 판매자는 행사를 중단할 수 있었다.
+
+두 메서드에 [`synchronized`](https://docs.oracle.com/javase/specs/jls/se17/html/jls-17.html#jls-17.1)를 붙여도 발급은 `CouponService`, 중단은 `PromotionService`에서 처리하니 서로 다른 객체를 잠근다.
+
+행사 엔티티에 이미 `@Version`이 있어 [낙관적 잠금](https://jakarta.ee/specifications/persistence/3.2/jakarta-persistence-spec-3.2)도 검토했다. 하지만 발급할 때는 행사 정보를 읽고 쿠폰과 이력만 추가한다. 그래서 발급 쪽에서 행사 버전을 따로 검증하고 충돌이 났을 때의 처리도 정해야 했다.
+
+**쿠폰은 아직 없지만 발급과 중단은 모두 `promotion_drafts`에서 같은 행사를 읽는다.** 한쪽이 처리를 마친 뒤 다른 쪽이 그 결과를 보고 판단할 수 있도록, 이 한 행을 조회할 때 비관적 잠금을 걸기로 했다.
+
+## 잠금 위치와 순서를 바꾼 세 가지 실험
+
+행사 조회에 `PESSIMISTIC_WRITE`를 적용하자 SQL에 `FOR NO KEY UPDATE`가 붙었다.
 
 | 잠금 조회 | 먼저 잠근 쪽 | 대기한 SQL | 결과 |
 |---|---|---|---|
@@ -77,4 +87,4 @@ PostgreSQL은 [MVCC(Multi-Version Concurrency Control)](https://www.postgresql.o
 
 `@Transactional`만으로는 **발급 여부를 판단한 순간부터 커밋할 때까지** 행사 상태를 유지할 수 없었다.
 
-판매자만 잠근다고 가정해도 구매자의 일반 조회는 막을 수 없다. 구매자만 잠그면 중단 시각이 처리 순서와 어긋날 수 있다. 그래서 양쪽 모두 같은 행을 먼저 잠근 뒤 구매자는 발급 여부를 판단하고 판매자는 중단 시각을 정하도록 했다.
+판매자만 잠그면 구매자의 일반 조회를 막을 수 없고, 구매자만 잠그면 중단 시각이 처리 순서와 어긋날 수 있다. 그래서 양쪽 모두 행사를 먼저 잠근 뒤 발급 여부를 판단하거나 중단 시각을 정하도록 했다. 다만 같은 행사에서 여러 구매자가 동시에 쿠폰을 신청하면 구매자끼리도 잠금을 기다릴 수 있다.
