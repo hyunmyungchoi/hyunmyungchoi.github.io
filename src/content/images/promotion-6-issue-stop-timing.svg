@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="610" viewBox="0 0 720 610" role="img" aria-labelledby="title desc">
+  <title id="title">실험 2 / 조회할 때 구매자만 잠금</title>
+  <desc id="desc">구매자가 먼저 잠금을 얻고 디버거에서 멈췄다. 판매자는 17시 59분 57초에 중단 시각을 계산하고 UPDATE에서 기다렸다. 구매자가 18시 2분 9초에 쿠폰을 생성하고 커밋해 잠금이 풀리자 판매자의 UPDATE가 진행되고 중단이 커밋됐다.</desc>
+  <g font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
+    <rect x="1" y="1" width="718" height="608" rx="14" fill="#fbfcfd" stroke="#cfdbe0"/>
+    <rect x="25" y="19" width="104" height="38" rx="6" fill="#e3edf4"/>
+    <text x="77" y="45" fill="#394f61" font-size="20" text-anchor="middle" font-weight="700">실험 2</text>
+    <text x="146" y="49" fill="#172e41" font-size="29" text-anchor="start" font-weight="700">조회할 때 구매자만 잠금</text>
+    <text x="647" y="46" fill="#516575" font-size="19" text-anchor="end" font-weight="700">KST</text>
+    <path d="M668 24 V49 m-7 -7 7 7 7 -7" fill="none" stroke="#516575" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M25 76 H695" fill="none" stroke="#d4dfe4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M276 113 V514" fill="none" stroke="#d4dfe4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M444 113 V514" fill="none" stroke="#d4dfe4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="253" y="118" fill="#20589e" font-size="25" text-anchor="end" font-weight="700">구매자</text>
+    <text x="467" y="118" fill="#08735d" font-size="25" text-anchor="start" font-weight="700">판매자</text>
+    <circle cx="276" cy="110" r="9" fill="#20589e" stroke="#fbfcfd" stroke-width="2"/>
+    <circle cx="444" cy="110" r="9" fill="#08735d" stroke="#fbfcfd" stroke-width="2"/>
+    <path d="M276 164 V222" fill="none" stroke="#20589e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="253" y="172" fill="#172e41" font-size="24" text-anchor="end" font-weight="700">조회 시 잠금 획득</text>
+    <circle cx="276" cy="164" r="7" fill="#20589e" stroke="#fbfcfd" stroke-width="2"/>
+    <text x="253" y="225" fill="#516575" font-size="24" text-anchor="end" font-weight="400">디버거 정지</text>
+    <circle cx="276" cy="217" r="7" fill="#516575" stroke="#fbfcfd" stroke-width="2"/>
+    <path d="M276 230 V357" fill="none" stroke="#20589e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 7"/>
+    <text x="253" y="298" fill="#20589e" font-size="21" text-anchor="end" font-weight="700">잠금 유지</text>
+    <text x="467" y="251" fill="#08735d" font-size="29" text-anchor="start" font-weight="700" font-family="Consolas,Menlo,monospace">17:59:57</text>
+    <text x="467" y="278" fill="#172e41" font-size="24" text-anchor="start" font-weight="400">중단 시각 계산</text>
+    <circle cx="444" cy="242" r="7" fill="#08735d" stroke="#fbfcfd" stroke-width="2"/>
+    <text x="467" y="331" fill="#172e41" font-size="24" text-anchor="start" font-weight="400">UPDATE 요청</text>
+    <circle cx="444" cy="323" r="7" fill="#08735d" stroke="#fbfcfd" stroke-width="2"/>
+    <path d="M444 336 V442" fill="none" stroke="#9b540d" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 7"/>
+    <rect x="463" y="368" width="173" height="42" rx="8" fill="#ffefd6"/>
+    <text x="549.5" y="397" fill="#9b540d" font-size="22" text-anchor="middle" font-weight="700">UPDATE 대기</text>
+    <text x="253" y="380" fill="#20589e" font-size="29" text-anchor="end" font-weight="700" font-family="Consolas,Menlo,monospace">18:02:09</text>
+    <text x="253" y="408" fill="#172e41" font-size="24" text-anchor="end" font-weight="400">쿠폰 생성</text>
+    <path d="M276 373 V453" fill="none" stroke="#20589e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="276" cy="372" r="7" fill="#20589e" stroke="#fbfcfd" stroke-width="2"/>
+    <text x="253" y="463" fill="#20589e" font-size="24" text-anchor="end" font-weight="700">발급 커밋</text>
+    <circle cx="276" cy="455" r="9" stroke="#20589e" stroke-width="3" fill="#fbfcfd"/>
+    <circle cx="276" cy="455" r="5" fill="#20589e" stroke="#fbfcfd" stroke-width="2"/>
+    <path d="M288 455 H428 m-10 -7 10 7 -10 7" fill="none" stroke="#20589e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="360" y="442" fill="#20589e" font-size="20" text-anchor="middle" font-weight="700">잠금 해제</text>
+    <text x="467" y="463" fill="#172e41" font-size="24" text-anchor="start" font-weight="400">UPDATE 재개</text>
+    <circle cx="444" cy="455" r="7" fill="#08735d" stroke="#fbfcfd" stroke-width="2"/>
+    <path d="M444 464 V502" fill="none" stroke="#08735d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="467" y="521" fill="#08735d" font-size="24" text-anchor="start" font-weight="700">중단 커밋</text>
+    <circle cx="444" cy="513" r="9" stroke="#08735d" stroke-width="3" fill="#fbfcfd"/>
+    <circle cx="444" cy="513" r="5" fill="#08735d" stroke="#fbfcfd" stroke-width="2"/>
+    <path d="M25 546 H695" fill="none" stroke="#d4dfe4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="360" y="586" fill="#172e41" font-size="23" text-anchor="middle" font-weight="700">중단 시각 계산  →  발급 커밋  →  중단 커밋</text>
+  </g>
+</svg>

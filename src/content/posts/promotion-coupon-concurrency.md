@@ -36,9 +36,17 @@ PostgreSQL은 [MVCC(Multi-Version Concurrency Control)](https://www.postgresql.o
 
 두 메서드에 [`synchronized`](https://docs.oracle.com/javase/specs/jls/se17/html/jls-17.html#jls-17.1)를 붙여도 발급은 `CouponService`, 중단은 `PromotionService`에서 처리하니 서로 다른 객체를 잠근다.
 
-행사 엔티티에 이미 `@Version`이 있어 [낙관적 잠금](https://jakarta.ee/specifications/persistence/3.2/jakarta-persistence-spec-3.2)도 검토했다. 하지만 발급할 때는 행사 정보를 읽고 쿠폰과 이력만 추가한다. 그래서 발급 쪽에서 행사 버전을 따로 검증하고 충돌이 났을 때의 처리도 정해야 했다.
+행사 엔티티에 이미 `@Version`이 있어 [낙관적 잠금](https://jakarta.ee/specifications/persistence/3.2/jakarta-persistence-spec-3.2)도 검토했다. 구매자는 행사를 수정하지 않고 쿠폰과 이력만 추가한다. 아래는 발급을 확정하기 전에 행사 버전을 따로 검증한다고 가정한 예다.
 
-**쿠폰은 아직 없지만 발급과 중단은 모두 `promotion_drafts`에서 같은 행사를 읽는다.** 한쪽이 처리를 마친 뒤 다른 쪽이 그 결과를 보고 판단할 수 있도록, 이 한 행을 조회할 때 비관적 잠금을 걸기로 했다.
+구매자가 `v1`을 읽은 뒤 판매자가 중단을 커밋하면 행사 버전이 `v2`로 바뀐다. 이때 구매자 쪽에서 버전 충돌을 감지하면 발급을 롤백한다.
+
+![낙관적 잠금 예시. 구매자가 행사 버전 1을 읽은 뒤 판매자가 중단을 커밋한다. 발급 시 버전 2와의 충돌을 확인해 발급을 롤백한다.](../images/promotion-6-optimistic.svg)
+
+**발급과 중단은 모두 `promotion_drafts`에서 같은 행사를 읽는다.** 실험 1에서는 양쪽 모두 이 행을 조회할 때 비관적 잠금을 걸었다. 구매자가 먼저 잠금을 얻자 판매자는 조회 단계에서 기다렸다.
+
+![비관적 잠금을 양쪽에 적용한 실험 1. 구매자가 발급을 커밋해 잠금을 풀면 판매자가 행사를 중단한다. 쿠폰은 한 장 남는다.](../images/promotion-6-pessimistic.svg)
+
+두 경우 모두 구매자가 먼저 발급을 요청했다. **차이는 판매자가 언제 중단을 확정할 수 있느냐였다.** 한쪽이 처리를 마친 뒤 다른 쪽이 그 결과를 보고 판단하도록 비관적 잠금을 선택했다.
 
 ## 잠금 위치와 순서를 바꾼 세 가지 실험
 
@@ -65,7 +73,11 @@ PostgreSQL은 [MVCC(Multi-Version Concurrency Control)](https://www.postgresql.o
 | 1 | 5번 | 17:50:21.834899 | 17:50:21.856879 |
 | 2 | 6번 | **18:02:09.390793** | **17:59:57.438486** |
 
-실험 1에서는 판매자가 `SELECT`에서 기다린 뒤 중단 시각을 정했다. 실험 2에서는 **중단 시각을 정한 뒤 `UPDATE`에서 기다렸다.** 디버거로 발급을 멈춰 둔 탓에 두 시각이 약 2분 12초 벌어졌다.
+실험 1에서는 판매자가 `SELECT`에서 기다린 뒤 중단 시각을 정했다. 실험 2에서는 **중단 시각을 정한 뒤 `UPDATE`에서 기다렸다.**
+
+![실험 2. 판매자는 17시 59분 57초에 중단 시각을 계산하고 UPDATE에서 기다렸다. 구매자는 18시 2분 9초에 쿠폰을 생성했다. 발급 커밋으로 잠금이 풀리자 판매자가 중단을 커밋했다.](../images/promotion-6-issue-stop-timing.svg)
+
+판매자의 `UPDATE`가 재개됐을 때도 중단 시각은 처음 계산한 `17:59:57` 그대로였다. 디버거로 발급을 멈춰 둔 탓에 두 기록이 약 2분 12초 벌어졌다.
 
 <details>
 <summary>실험 1과 2에서 판매자가 기다린 SQL과 중단 시각을 정한 코드 보기</summary>
