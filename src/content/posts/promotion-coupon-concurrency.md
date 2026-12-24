@@ -20,11 +20,15 @@ order: 6
 
 [제안요청서의 R-06](../attachments/promotion-operations-rfp-v1.1.pdf)과 [보충자료의 BR-13](../attachments/promotion-operations-client-supplement-v1.1.pdf)은 먼저 커밋한 쪽을 기준으로 삼는다. 발급이 먼저면 쿠폰은 원래 만료 시각까지 유효하다. 중단이 먼저면 구매자가 미리 신청했더라도 새 쿠폰을 발급할 수 없다.
 
-[두 계정의 세션을 분리](https://velog.io/@hyunmyungchoi/동시성-테스트를-준비하다가-다시-공부한-쿠키와-세션)하고 [제안요청서의 T-17A](../attachments/promotion-operations-rfp-v1.1.pdf)의 순서로 테스트했다. 서버가 일반 `SELECT`로 행사 정보를 조회하고 기존 쿠폰이 없음을 확인한 뒤, 새 쿠폰을 만들기 직전에 발급 코드를 멈췄다.
+[두 계정의 세션을 분리](https://velog.io/@hyunmyungchoi/동시성-테스트를-준비하다가-다시-공부한-쿠키와-세션)하고 [제안요청서의 T-17A](../attachments/promotion-operations-rfp-v1.1.pdf)에 따라 테스트했다.
+
+먼저 구매자(`buyer01`) 화면에서 **Get coupon**을 눌러 쿠폰 발급을 요청했다. 서버는 일반 `SELECT`로 행사 정보를 조회하고, 구매자가 이 행사에서 쿠폰을 받은 적이 없음을 확인했다. 발급 코드는 새 쿠폰을 만들기 직전, 미리 걸어 둔 중단점에서 멈췄다.
 
 ![CouponService.issue()에서 쿠폰을 생성하는 59번째 줄에 걸어 둔 중단점](../images/promotion-6-issue-breakpoint.png)
 
-판매자가 중단 버튼을 누르자 바로 `STOPPED`가 떴다. 발급 수는 0이었다. 그런데 F5로 구매자 요청을 재개하자 쿠폰이 한 장 생겼다.
+발급 요청이 멈춰 있는 동안 판매자(`seller01`) 화면에서 **Stop promotion**을 눌렀다. 행사 상태는 곧바로 `STOPPED`로 바뀌었고, 쿠폰 발급 수는 0이었다.
+
+VS Code에서 `F5`를 눌러 멈춰 둔 발급 코드를 이어서 실행했다. **이미 행사가 중단됐는데도 구매자의 쿠폰함에 새 쿠폰 한 장이 생겼다.**
 
 **첫 테스트는 T-17A의 합격 기준을 충족하지 못했다.** 행사 중단이 먼저 커밋됐으니 구매자 요청을 끝까지 처리한 뒤에도 쿠폰과 발급 성공 이력은 모두 0건이어야 했다.
 
