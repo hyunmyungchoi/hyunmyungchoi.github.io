@@ -8,15 +8,19 @@ date: 2026-12-20
 order: 6
 ---
 
-[6편-1](promotion-coupon-issuance.md)에서는 쿠폰을 받은 뒤 행사를 중단했다. 이번에는 발급 도중에 행사를 중단해 다음 가설을 검증했다.
+[6편-1](promotion-coupon-issuance.md)에서는 쿠폰을 받은 뒤 행사를 중단했다. 이번에는 쿠폰을 발급하는 도중에 행사를 중단해 봤다.
 
-> 발급과 중단 메서드에 `@Transactional`을 붙이면 구매자가 행사 상태를 읽은 뒤부터 발급이 끝날 때까지 판매자가 기다릴 것이다.
+구매자가 **Get coupon**을 누르면 서버는 DB에서 해당 행사의 발급 기간과 중단 시각을 조회한다. 구매자가 이 행사에서 쿠폰을 받은 적이 없으면, 서버는 앞서 조회한 행사 정보를 바탕으로 새 쿠폰을 발급할 수 있는지 판단한다.
+
+서버가 행사 정보를 조회한 직후 판매자가 **Stop promotion**을 누르는 상황을 두고 한 가지 가설을 세웠다.
+
+> 쿠폰 발급과 행사 중단 메서드에 `@Transactional`을 붙이면, 판매자의 행사 중단 요청은 쿠폰 발급 트랜잭션이 끝날 때까지 대기할 것이다.
 
 ## 발급과 중단의 기준은 커밋 순서다
 
 [제안요청서의 R-06](../attachments/promotion-operations-rfp-v1.1.pdf)과 [보충자료의 BR-13](../attachments/promotion-operations-client-supplement-v1.1.pdf)은 먼저 커밋한 쪽을 기준으로 삼는다. 발급이 먼저면 쿠폰은 원래 만료 시각까지 유효하다. 중단이 먼저면 구매자가 미리 신청했더라도 새 쿠폰을 발급할 수 없다.
 
-[두 계정의 세션을 분리](https://velog.io/@hyunmyungchoi/동시성-테스트를-준비하다가-다시-공부한-쿠키와-세션)하고 [제안요청서의 T-17A](../attachments/promotion-operations-rfp-v1.1.pdf)의 순서로 테스트했다. 구매자가 일반 `SELECT`로 행사를 읽은 뒤, 쿠폰을 만들기 직전에 실행을 멈췄다.
+[두 계정의 세션을 분리](https://velog.io/@hyunmyungchoi/동시성-테스트를-준비하다가-다시-공부한-쿠키와-세션)하고 [제안요청서의 T-17A](../attachments/promotion-operations-rfp-v1.1.pdf)의 순서로 테스트했다. 서버가 일반 `SELECT`로 행사 정보를 조회하고 기존 쿠폰이 없음을 확인한 뒤, 새 쿠폰을 만들기 직전에 발급 코드를 멈췄다.
 
 ![CouponService.issue()에서 쿠폰을 생성하는 59번째 줄에 걸어 둔 중단점](../images/promotion-6-issue-breakpoint.png)
 
@@ -30,7 +34,7 @@ order: 6
 
 PostgreSQL은 [MVCC(Multi-Version Concurrency Control)](https://www.postgresql.org/docs/16/mvcc-intro.html)로 한 행의 여러 버전을 관리한다. 일반 `SELECT`는 데이터의 스냅샷을 읽으므로 같은 행에 대한 다른 트랜잭션의 `UPDATE`를 막지 않는다. 그래서 발급 요청이 중단점에 멈춰 있는 동안 판매자는 행사 중단을 먼저 커밋할 수 있었다.
 
-실행을 재개해도 구매자가 읽어 둔 객체의 `stoppedAt`은 비어 있었다. **발급 코드는 중단 전의 값으로 행사가 진행 중이라고 판단했다.**
+실행을 재개해도 서버가 처음 조회한 행사 객체의 `stoppedAt`은 비어 있었다. **발급 코드는 중단 전의 값으로 행사가 진행 중이라고 판단했다.**
 
 ## 행사 한 건에 비관적 잠금을 건 이유
 
