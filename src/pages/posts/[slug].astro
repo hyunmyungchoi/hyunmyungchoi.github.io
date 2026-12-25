@@ -11,7 +11,11 @@ import { getSite } from '../../lib/posts.js';
 export async function getStaticPaths() {
   const { posts, settings, preview } = await getSite();
   return posts.flatMap(post => {
-    const related = posts.filter(other => other.series === post.series && other.slug !== post.slug && other.hasBody).slice(0, 3);
+    const seriesPosts = posts
+      .filter(other => other.series === post.series && other.published)
+      .sort((a, b) => (a.order ?? 9999) - (b.order ?? 9999) || a.publishedAt.localeCompare(b.publishedAt));
+    const index = seriesPosts.indexOf(post);
+    const related = index < 0 ? {} : { previous: seriesPosts[index - 1], next: seriesPosts[index + 1] };
     const slugs = post.previousSlug ? [post.slug, post.previousSlug] : [post.slug];
     return slugs.map(slug => ({ params: { slug }, props: { post, settings, preview, related } }));
   });
@@ -39,7 +43,7 @@ const integrations = publicIntegrations(settings, { preview, noindex: !post.publ
       {!post.published && <p class="draft-notice" role="note">{post.hasBody ? '검토 전 초안입니다. 실제 배포에는 포함되지 않습니다.' : '작성 예정인 글입니다. 실제 배포에는 포함되지 않습니다.'}</p>}
       {post.headings.length > 0 && <details class="mobile-toc"><summary>목차</summary><nav aria-label="본문 목차"><TableOfContents headings={post.headings} /></nav></details>}
       <div class="article-body" set:html={post.html} />
-      <RelatedPosts posts={related} settings={settings} series={post.series} />
+      <RelatedPosts {...related} settings={settings} series={post.series} />
       <PostComments settings={settings} integration={integrations.giscus} />
     </div>
     {post.headings.length > 0 && <aside class="article-toc"><nav aria-label="본문 목차"><h2>목차</h2><TableOfContents headings={post.headings} /></nav></aside>}

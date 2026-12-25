@@ -1,9 +1,10 @@
 ---
-const { posts, settings, series } = Astro.props;
+const { previous, next, settings, series } = Astro.props;
 ---
 
 <nav class="article-related" aria-label="같은 연재의 글">
   <h2>같은 연재</h2>
-  {posts.map(post => <a href={settings.urlFor(`posts/${post.slug}/`)}>{post.title}<span aria-hidden="true">→</span></a>)}
+  {next && <a rel="next" href={settings.urlFor(`posts/${next.slug}/`)}><strong>다음 편</strong><span>{next.title} →</span></a>}
+  {previous && <a rel="prev" href={settings.urlFor(`posts/${previous.slug}/`)}><span>← 이전 편</span><span>{previous.title}</span></a>}
   <a href={`${settings.urlFor('')}#series/${series}`}>연재 전체 보기 →</a>
 </nav>
