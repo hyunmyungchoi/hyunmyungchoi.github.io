@@ -61,8 +61,9 @@ test('five series covers are self-contained lightweight SVG assets', async () =>
 
 test('promotion cover is a centered title without the old coupon diagram', async () => {
   const item = series.find(item => item.id === 'promotion');
+  assert.equal(item.imageAlt, 'Promotion');
   const source = await read('public/' + item.cover);
-  assert.match(source, /<text x="600" y="300"[^>]*text-anchor="middle"[^>]*>Promotion 개발기<\/text>/);
+  assert.match(source, /<text x="600" y="300"[^>]*text-anchor="middle"[^>]*>Promotion<\/text>/);
   assert.equal((source.match(/<text\b/g) || []).length, 1);
   assert.doesNotMatch(source, /AVAILABLE|USED|EXPIRED|expires|<image/);
 });
