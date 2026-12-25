@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="620" viewBox="0 0 720 620" role="img" aria-labelledby="title desc">
+  <title id="title">첫 테스트에서 쿠폰 발급과 행사 중단이 처리된 순서</title>
+  <desc id="desc">구매자가 먼저 발급을 요청하고 행사 정보를 읽은 뒤 쿠폰 생성 직전에 멈췄다. 그사이 판매자가 행사 중단을 요청하고 먼저 커밋했다. F5로 실행을 재개하자 구매자의 발급 요청도 쿠폰을 추가한 뒤 커밋됐다.</desc>
+  <rect x="1" y="1" width="718" height="618" rx="14" fill="#fbfcfd" stroke="#cfdbe0"/>
+  <g font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" fill="#172e41">
+    <rect x="25" y="19" width="110" height="38" rx="6" fill="#e3edf4"/>
+    <text x="80" y="45" text-anchor="middle" fill="#394f61" font-size="20" font-weight="700">첫 테스트</text>
+    <text x="152" y="48" font-size="29" font-weight="700">발급 요청과 행사 중단</text>
+    <text x="647" y="46" text-anchor="end" fill="#516575" font-size="19" font-weight="700">시간</text>
+    <path d="M668 24 V49 m-7 -7 7 7 7 -7" fill="none" stroke="#516575" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M25 76 H695 M25 558 H695" stroke="#d4dfe4" stroke-width="1.5"/>
+    <g stroke-linecap="round" fill="none">
+      <path d="M282 110 V238 M282 432 V524" stroke="#20589e" stroke-width="4"/>
+      <path d="M282 250 V420" stroke="#a15d18" stroke-width="3.5" stroke-dasharray="5 8"/>
+      <path d="M438 110 V285" stroke="#d4dfe4" stroke-width="3"/>
+      <path d="M438 285 V377" stroke="#08735d" stroke-width="4"/>
+    </g>
+    <g stroke="#fbfcfd" stroke-width="2" fill="#20589e">
+      <circle cx="282" cy="110" r="9"/>
+      <circle cx="282" cy="154" r="7"/>
+      <circle cx="282" cy="196" r="7"/>
+      <circle cx="282" cy="238" r="7" fill="#a15d18"/>
+      <circle cx="282" cy="432" r="7"/>
+      <circle cx="282" cy="476" r="7"/>
+    </g>
+    <g stroke="#fbfcfd" stroke-width="2" fill="#08735d">
+      <circle cx="438" cy="110" r="9"/>
+      <circle cx="438" cy="285" r="7"/>
+      <circle cx="438" cy="329" r="7"/>
+    </g>
+    <circle cx="438" cy="377" r="9" fill="#fbfcfd" stroke="#08735d" stroke-width="3"/>
+    <circle cx="438" cy="377" r="4.5" fill="#08735d"/>
+    <circle cx="282" cy="524" r="9" fill="#fbfcfd" stroke="#20589e" stroke-width="3"/>
+    <circle cx="282" cy="524" r="4.5" fill="#20589e"/>
+    <g text-anchor="end" font-size="23">
+      <text x="258" y="118" fill="#20589e" font-size="25" font-weight="700">구매자</text>
+      <text x="258" y="162" font-weight="700">쿠폰 발급 요청</text>
+      <text x="258" y="204">행사 조회 (SELECT)</text>
+      <text x="258" y="246" fill="#905010">쿠폰 생성 직전 정지</text>
+      <text x="258" y="440">F5로 실행 재개</text>
+      <text x="258" y="484">쿠폰 추가 (INSERT)</text>
+      <rect x="25" y="502" width="246" height="44" rx="8" fill="#e6effb"/>
+      <text x="258" y="532" fill="#20589e" font-weight="700">발급 확정 (COMMIT)</text>
+    </g>
+    <g font-size="23">
+      <text x="462" y="118" fill="#08735d" font-size="25" font-weight="700">판매자</text>
+      <text x="462" y="293" font-weight="700">행사 중단 요청</text>
+      <text x="462" y="337">상태 변경 (UPDATE)</text>
+      <rect x="450" y="355" width="245" height="44" rx="8" fill="#def3e9"/>
+      <text x="462" y="385" fill="#08735d" font-weight="700">중단 확정 (COMMIT)</text>
+    </g>
+    <text x="360" y="598" text-anchor="middle" font-size="23" font-weight="700">구매자가 먼저 요청했지만 판매자가 먼저 커밋했다.</text>
+  </g>
+</svg>
