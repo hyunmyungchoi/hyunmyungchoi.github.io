@@ -44,7 +44,9 @@ PostgreSQL은 [MVCC(Multi-Version Concurrency Control)](https://www.postgresql.o
 
 ## 행사 한 건에 비관적 잠금을 건 이유
 
-처음엔 쿠폰을 저장하기 직전에 행사 상태를 한 번 더 조회하면 될 줄 알았다. 그런데 중단점을 마지막 조회 바로 다음 줄에 건다고 생각해 보니, 그때도 판매자는 행사를 중단할 수 있었다.
+처음엔 실무에서 쓰던 방식을 그대로 적용해 봤다. 쿠폰 발급을 커밋하기 직전에 행사 상태를 한 번 더 조회하도록 했다.
+
+그런데 중단점을 마지막 조회 바로 다음 줄로 옮긴다고 생각해 보니 같은 문제가 남아 있었다. **마지막 조회와 발급 커밋 사이의 짧은 순간에도 판매자가 행사 중단을 먼저 커밋할 수 있었다.**
 
 두 메서드에 [`synchronized`](https://docs.oracle.com/javase/specs/jls/se17/html/jls-17.html#jls-17.1)를 붙여도 발급은 `CouponService`, 중단은 `PromotionService`에서 처리하니 서로 다른 객체를 잠근다.
 
