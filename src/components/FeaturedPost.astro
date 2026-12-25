@@ -20,8 +20,8 @@ const integrations = publicIntegrations(settings, { preview });
       <a class="text-link feature-action" href={href}>읽기</a>
     </div>
     <a class="feature-artwork" href={href} tabindex="-1" aria-hidden="true">
-      <img src={settings.urlFor(post.series === 'promotion' ? 'assets/promotion-system-cover.svg' : artwork.cover)} alt="" width="1200" height="600" decoding="async" fetchpriority="high" />
-      <span>{post.series === 'promotion' ? 'Spring Boot와 PostgreSQL로 만드는 서비스' : seriesNames[post.series]}</span>
+      <img src={settings.urlFor(artwork.cover)} alt="" width="1200" height="600" decoding="async" fetchpriority="high" />
+      {post.series !== 'promotion' && <span>{seriesNames[post.series]}</span>}
     </a>
   </div> : <h1 class="home-empty-title" id="home-title">아직 발행된 글이 없습니다.</h1>}
 </section>
