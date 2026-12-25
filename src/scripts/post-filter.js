@@ -2,7 +2,9 @@ import { seriesNames } from '../data/navigation.js';
 import { createCategoryNavigation } from './category-navigation.js';
 
 export function createPostFilter(cards) {
-  const posts = [...document.querySelectorAll('#post-list > .post')];
+  const list = document.querySelector('#post-list');
+  const posts = [...list.querySelectorAll(':scope > .post')];
+  const readingOrder = [...posts].sort((a, b) => a.dataset.seriesPosition - b.dataset.seriesPosition);
   const input = document.querySelector('#search-input');
   const title = document.querySelector('#feed-title');
   const page = document.querySelector('#latest');
@@ -21,6 +23,9 @@ export function createPostFilter(cards) {
     const name = selected ? (selected.type === 'series' ? seriesNames[selected.value] : selected.value) : '';
     categories.update(selected, name);
     const inSeries = selected?.type === 'series';
+    if (inSeries !== page.classList.contains('is-series')) {
+      list.replaceChildren(...(inSeries ? readingOrder : posts));
+    }
     title.textContent = inSeries ? name : query ? '검색 결과' : name || '전체 글';
     document.querySelector('#result-count').textContent = visible + '개';
     document.querySelector('#filter-state').hidden = !query && (!selected || inSeries);

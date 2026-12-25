@@ -54,7 +54,24 @@ export async function readPosts({ preview = isPreview(), directory = process.env
     }
     posts.push({ ...post, source: path.relative(ROOT, filename).replaceAll('\\', '/') });
   }
-  return posts.sort((a, b) => (b.publishedAt || '').localeCompare(a.publishedAt || '') || (a.order ?? 9999) - (b.order ?? 9999) || a.slug.localeCompare(b.slug));
+  return orderPosts(posts);
+}
+
+const titleOrder = new Intl.Collator('ko', { numeric: true });
+
+function readingOrder(a, b) {
+  return (a.order ?? Infinity) - (b.order ?? Infinity)
+    || (a.publishedAt || '').localeCompare(b.publishedAt || '')
+    || titleOrder.compare(a.title, b.title)
+    || a.slug.localeCompare(b.slug);
+}
+
+export function orderPosts(posts) {
+  // 연재 목록과 글 하단의 이전 편, 다음 편 링크에 같은 순서를 사용합니다.
+  for (const series of Map.groupBy(posts, post => post.series).values()) {
+    series.sort(readingOrder).forEach((post, index) => { post.seriesPosition = index; });
+  }
+  return posts.sort((a, b) => (b.publishedAt || '').localeCompare(a.publishedAt || '') || readingOrder(b, a));
 }
 
 export async function getSite({ preview = isPreview(), directory } = {}) {

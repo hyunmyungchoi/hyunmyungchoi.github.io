@@ -13,7 +13,7 @@ export async function getStaticPaths() {
   return posts.flatMap(post => {
     const seriesPosts = posts
       .filter(other => other.series === post.series && other.published)
-      .sort((a, b) => (a.order ?? 9999) - (b.order ?? 9999) || a.publishedAt.localeCompare(b.publishedAt));
+      .sort((a, b) => a.seriesPosition - b.seriesPosition);
     const index = seriesPosts.indexOf(post);
     const related = index < 0 ? {} : { previous: seriesPosts[index - 1], next: seriesPosts[index + 1] };
     const slugs = post.previousSlug ? [post.slug, post.previousSlug] : [post.slug];

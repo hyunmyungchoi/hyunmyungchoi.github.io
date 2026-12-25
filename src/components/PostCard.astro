@@ -7,7 +7,7 @@ const artwork = series.find(item => item.id === post.series);
 const integrations = publicIntegrations(settings, { preview: import.meta.env.DEV || process.env.BLOG_PREVIEW === 'true', noindex: !post.published });
 ---
 
-<article class="post" data-post-id={post.slug} data-series={post.series} data-tags={post.tags.join(',')}>
+<article class="post" data-post-id={post.slug} data-series={post.series} data-series-position={post.seriesPosition} data-tags={post.tags.join(',')}>
   <div class="post-top">
     <button class="series-link" type="button" data-series-filter={post.series}>{seriesNames[post.series]}</button>
     {!post.published && <span class="draft-label">· {post.hasBody ? '초안' : '작성 예정'}</span>}
