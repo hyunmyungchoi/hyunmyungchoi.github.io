@@ -26,7 +26,7 @@ test('light and dark backgrounds remain pure white and black', async () => {
 
 test('five series follow the requested titles and order, retaining previous URLs', async () => {
   assert.deepEqual(series.map(item => item.id), ['promotion', 'msa', 'nubo', 'bbibik', 'streaming']);
-  assert.deepEqual(series.map(item => item.title), ['판매자를 위한 프로모션 서비스 개발기', '서비스 운영 문제 재현과 개선', 'AI 주거지원 서비스 누보 개발기', '주차 알림 앱 삐빅 개발기', '비디오 스트리밍 시스템 연구']);
+  assert.deepEqual(series.map(item => item.title), ['판매자를 위한 프로모션 서비스', '서비스 운영 문제 재현과 개선', 'AI 주거지원 서비스 누보 개발기', '주차 알림 앱 삐빅 개발기', '비디오 스트리밍 시스템 연구']);
   assert.equal(new Set(series.map(item => item.shortTitle)).size, 5);
   for (const item of series) {
     assert.ok(item.sentence && item.imageAlt && item.cover && item.shortTitle);

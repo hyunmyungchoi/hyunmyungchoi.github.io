@@ -1,6 +1,6 @@
 export const series = [
   {
-    id: 'promotion', title: '판매자를 위한 프로모션 서비스 개발기', shortTitle: '프로모션', disciplines: ['백엔드', '도메인 설계', '정합성'],
+    id: 'promotion', title: '판매자를 위한 프로모션 서비스', shortTitle: '프로모션', disciplines: ['백엔드', '도메인 설계', '정합성'],
     sentence: '할인 설정부터 쿠폰 사용과 취소, 판매자 비용 추적까지.',
     cover: 'assets/series-promotion-title-v1.svg', imageAlt: 'Promotion',
   },

@@ -64,6 +64,8 @@ for (const basePath of ['', '/journal']) test(`Astro public build works at ${bas
   assert.equal(home('.sidebar [data-topic="Docker"] .topic-count').text(), '0');
   assert.equal(home('#home .post').length, 0);
   assert.equal(home('#home .home-feature').length, 1);
+  assert.equal(home('.feature-action').text(), '읽기');
+  assert.equal(home('.feature-action').attr('href'), home('.feature-title-link').attr('href'));
   assert.equal(home('#home > .author-profile').length, 1);
   assert.equal(home('#author-name').text(), '눅눅이');
   assert.equal(home('.author-bio').text(), '직접 만들며 알게 된 것들을 기록합니다.');

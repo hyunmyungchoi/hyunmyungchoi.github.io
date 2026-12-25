@@ -1,5 +1,5 @@
 ---
-title: "가상 프로모션 서비스 구현기 - 1"
+title: "가상 프로모션 서비스 구현 - 1"
 summary: "요구사항 분석"
 series: promotion
 tags: ["요구사항 분석", "기술 스택 선정", "Spring Boot"]

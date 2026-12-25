@@ -1,5 +1,5 @@
 ---
-title: "가상 프로모션 서비스 구현기 - 4"
+title: "가상 프로모션 서비스 구현 - 4"
 summary: "서버 환경 구축"
 series: promotion
 tags: ["Linux", "VMware"]
