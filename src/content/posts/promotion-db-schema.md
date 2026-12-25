@@ -1,7 +1,7 @@
 ---
 title: "가상 프로모션 서비스 구현기 - 2"
 previousSlug: promotion-1
-summary: "골조공사"
+summary: "DB구조 설계"
 series: promotion
 tags: ["PostgreSQL", "ERD"]
 draft: false

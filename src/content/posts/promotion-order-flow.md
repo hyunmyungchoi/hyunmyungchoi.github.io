@@ -1,6 +1,6 @@
 ---
 title: "가상 프로모션 서비스 구현기 - 3"
-summary: "흐름"
+summary: "프로토 타입 테스트"
 series: promotion
 tags: ["Spring Boot", "Spring Data JPA", "주문 취소"]
 draft: false

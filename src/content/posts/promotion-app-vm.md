@@ -1,6 +1,6 @@
 ---
 title: "가상 프로모션 서비스 구현기 - 4"
-summary: "건물공사"
+summary: "서버 환경 구축"
 series: promotion
 tags: ["Linux", "VMware"]
 draft: false
@@ -120,7 +120,7 @@ DB VM의 `pg_hba.conf`는 들어온 연결에 적용할 인증 규칙을 정한�
 
 ![DB VM의 dbops 계정에서 /etc/postgresql/16/main/pg_hba.conf를 nano로 여는 명령.](../images/promotion-4-hba-open.png)
 
-아래는 새 DB VM에도 적용한 규칙이다. 마지막 줄의 `192.168.147.20/32`는 앱 VM 한 대를 가리킨다. 그 주소에서 `promotion_owner` 계정으로 `promotion` DB에 접속할 때 암호화된 연결(`hostssl`)을 사용하고, `scram-sha-256` 방식으로 비밀번호를 인증하도록 했다. [PostgreSQL 16 접속 인증 문서](https://www.postgresql.org/docs/16/auth-pg-hba-conf.html)
+아래는 새 DB VM에도 적용한 규칙이다. 마지막 줄의 `192.168.147.20/32`는 앱 VM 한 대를 가리킨다. 그 주소에서 `promotion_owner` 계정으로 `promotion` DB에 접속할 때 암호화된 연결(`hostssl`)을 사용하고, `scram-sha-256` 방식으로 비밀번호를 인증하도록 했다.
 
 ![pg_hba.conf의 마지막 줄. hostssl 규칙에 데이터베이스 promotion, 계정 promotion_owner, 앱 VM 주소 192.168.147.20/32와 인증 방식 scram-sha-256이 표시돼 있다.](../images/promotion-4-hba-rule.png)
 
