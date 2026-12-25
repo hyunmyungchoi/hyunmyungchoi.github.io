@@ -2,7 +2,7 @@
 title: "가상 프로모션 서비스 구현 - 3"
 summary: "프로토 타입 테스트"
 series: promotion
-tags: ["Spring Boot", "Spring Data JPA", "주문 취소"]
+tags: ["Spring Boot", "Spring Data JPA", "Thymeleaf"]
 draft: false
 date: 2026-11-29
 order: 3

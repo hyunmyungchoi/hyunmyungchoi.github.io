@@ -2,7 +2,7 @@
 title: "가상 프로모션 서비스 구현 - 6-1"
 summary: "행사를 중단한 뒤 두 구매자의 쿠폰함"
 series: promotion
-tags: ["쿠폰 발급", "행사 중단", "쿠폰 유효기간"]
+tags: ["Spring Boot", "Thymeleaf"]
 draft: false
 date: 2026-12-09
 order: 6

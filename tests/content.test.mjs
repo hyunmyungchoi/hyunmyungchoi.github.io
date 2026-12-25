@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { load } from 'cheerio';
+import { topics } from '../src/data/navigation.js';
 import { parsePost, readPosts, getSite } from '../src/lib/posts.js';
 import { renderMarkdown } from '../src/lib/markdown.js';
 import { siteSettings } from '../src/lib/settings.js';
@@ -35,6 +36,14 @@ test('preview includes drafts and planned entries; production only includes appr
   assert.equal((await readPosts({ preview: false, directory })).length, 1);
   const posts = await readPosts({ preview: true, directory });
   assert.equal(posts.filter(post => post.hasBody).length, 2);
+});
+
+test('published posts use unique technology tags listed in INDEX', async () => {
+  const posts = await readPosts({ preview: false, directory: 'src/content/posts' });
+  for (const { slug, tags } of posts) {
+    assert.equal(new Set(tags).size, tags.length, slug);
+    for (const tag of tags) assert.ok(topics.includes(tag), `${slug}: missing INDEX entry for ${tag}`);
+  }
 });
 
 test('production filters unpublished posts before rendering and copying images', async () => {

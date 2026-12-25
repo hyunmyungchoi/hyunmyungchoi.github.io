@@ -2,7 +2,7 @@
 title: "가상 프로모션 서비스 구현 - 7-3"
 summary: "주문은 한 건만 저장됐지만 같은 요청을 다시 보내자 주문 번호를 받지 못했다. 중복 주문 방지와 주문 결과를 다시 돌려주는 일의 차이를 확인했다."
 series: promotion
-tags: ["주문 재전송", "멱등성", "Spring Boot"]
+tags: ["Spring Boot", "JUnit"]
 draft: false
 date: 2026-12-26
 order: 7

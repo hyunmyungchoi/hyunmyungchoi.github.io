@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { load } from 'cheerio';
-import { series } from '../src/data/navigation.js';
+import { series, topics } from '../src/data/navigation.js';
 
 const root = process.cwd();
 async function build(name, { preview = false, basePath = '', fixtures = true, requirePosts = false, site = 'https://example.github.io', integrations = false, contentDirectory } = {}) {
@@ -59,7 +59,7 @@ for (const basePath of ['', '/journal']) test(`Astro public build works at ${bas
   assert.equal(home('.sidebar .series-item small').length, 0);
   assert.equal(home('.category-browser > summary').length, 1);
   assert.equal(home('.sidebar [data-all-posts]').length, 1);
-  assert.equal(home('.sidebar .topic-button').length, 9);
+  assert.deepEqual(home('.sidebar .topic-button').toArray().map(button => home(button).attr('data-topic')), topics);
   assert.equal(home('.sidebar [data-topic="Linux"] .topic-count').text(), '1');
   assert.equal(home('.sidebar [data-topic="Docker"] .topic-count').text(), '0');
   assert.equal(home('#home .post').length, 0);
@@ -97,7 +97,7 @@ for (const basePath of ['', '/journal']) test(`Astro public build works at ${bas
     assert.equal(home(panel).attr('role'), 'group');
     assert.equal(home(panel).attr('aria-roledescription'), 'slide');
   }
-  assert.equal(home('#home .home-topic-link').length, 9);
+  assert.deepEqual(home('#home .home-topic-link').toArray().map(link => home(link).text().trim()), topics);
   assert.equal(home('#home-index-title').text(), 'INDEX');
   assert.ok(home('#home .home-topic-link').toArray().every(element => home(element).attr('href').startsWith('#topic/')));
   assert.deepEqual(home('#home .series-caption h3').toArray().map(element => home(element).text()), series.map(item => item.title));

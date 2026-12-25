@@ -2,7 +2,7 @@
 title: "가상 프로모션 서비스 구현 - 7-2"
 summary: "두 탭에서 같은 쿠폰으로 서로 다른 주문을 미리 봤다. 두 요청 모두 쿠폰을 미사용으로 확인한 뒤, 주문을 한 건만 남긴 건 DB의 유일 제약이었다."
 series: promotion
-tags: ["쿠폰 사용", "동시성", "PostgreSQL"]
+tags: ["PostgreSQL", "JUnit"]
 draft: false
 date: 2026-12-26
 order: 7

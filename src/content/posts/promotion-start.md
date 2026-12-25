@@ -2,7 +2,7 @@
 title: "가상 프로모션 서비스 구현 - 1"
 summary: "요구사항 분석"
 series: promotion
-tags: ["요구사항 분석", "기술 스택 선정", "Spring Boot"]
+tags: ["Java", "Spring Boot", "PostgreSQL"]
 draft: false
 date: 2026-10-28
 order: 1

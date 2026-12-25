@@ -2,7 +2,7 @@
 title: "가상 프로모션 서비스 구현 - 7-1"
 summary: "행사 중단 전에 받은 쿠폰으로 티셔츠 두 장을 주문했다. 3천 원을 할인한 주문에 쿠폰 번호를 남긴 이유를 정리했다."
 series: promotion
-tags: ["쿠폰 사용", "모의 주문", "PostgreSQL"]
+tags: ["Spring Data JPA", "PostgreSQL"]
 draft: false
 date: 2026-12-26
 order: 7

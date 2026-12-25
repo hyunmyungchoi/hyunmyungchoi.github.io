@@ -2,7 +2,7 @@
 title: "가상 프로모션 서비스 구현 - 5"
 summary: "행사 생성과 할인 미리보기"
 series: promotion
-tags: ["프로모션", "정액 할인", "정률 할인", "할인 미리보기"]
+tags: ["Java", "Thymeleaf"]
 draft: false
 date: 2026-12-07
 order: 5

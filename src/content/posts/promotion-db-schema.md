@@ -3,7 +3,7 @@ title: "가상 프로모션 서비스 구현 - 2"
 previousSlug: promotion-1
 summary: "DB구조 설계"
 series: promotion
-tags: ["PostgreSQL", "ERD"]
+tags: ["PostgreSQL"]
 draft: false
 date: 2026-11-01
 order: 2

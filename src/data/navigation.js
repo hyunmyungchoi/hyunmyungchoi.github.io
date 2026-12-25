@@ -27,4 +27,7 @@ export const series = [
 ];
 
 export const seriesNames = Object.fromEntries(series.map(item => [item.id, item.title]));
-export const topics = ['Docker', 'Kubernetes', 'AWS', 'Linux', '분산 시스템', 'PostgreSQL', 'Video Streaming', 'Product', 'LLM'];
+export const topics = [
+  'Java', 'Spring Boot', 'Spring Data JPA', 'Hibernate', 'Thymeleaf', 'PostgreSQL',
+  'JUnit', 'Linux', 'VMware', 'Docker', 'Kubernetes', 'AWS',
+];
