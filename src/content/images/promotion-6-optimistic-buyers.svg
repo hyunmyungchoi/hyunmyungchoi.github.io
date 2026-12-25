@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="572" viewBox="0 0 720 572" role="img" aria-labelledby="title desc">
+  <title id="title">대기 예시 / 구매자 두 명의 동시 발급</title>
+  <desc id="desc">구매자 A와 B가 같은 행사에서 쿠폰을 발급받는 예시다. 두 구매자는 동시에 행사 정보를 읽고 쿠폰을 추가할 수 있다. 마지막 UPDATE가 겹치면 구매자 B는 A가 커밋할 때까지 기다린다. 행사 버전은 그대로여서 B도 발급을 확정한다.</desc>
+  <g font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
+    <rect x="1" y="1" width="718" height="570" rx="14" fill="#fbfcfd" stroke="#cfdbe0"/>
+    <rect x="25" y="19" width="104" height="38" rx="6" fill="#e3edf4"/>
+    <text x="77" y="45" fill="#394f61" font-size="20" text-anchor="middle" font-weight="700">대기 예시</text>
+    <text x="146" y="49" fill="#172e41" font-size="29" text-anchor="start" font-weight="700">구매자 두 명의 동시 발급</text>
+    <text x="647" y="46" fill="#516575" font-size="19" text-anchor="end" font-weight="700">시간</text>
+    <path d="M668 24 V49 m-7 -7 7 7 7 -7" fill="none" stroke="#516575" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M25 76 H695" fill="none" stroke="#d4dfe4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M276 113 V405" fill="none" stroke="#d4dfe4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M444 113 V470" fill="none" stroke="#d4dfe4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="253" y="118" fill="#20589e" font-size="25" text-anchor="end" font-weight="700">구매자 A</text>
+    <text x="467" y="118" fill="#684299" font-size="25" text-anchor="start" font-weight="700">구매자 B</text>
+    <circle cx="276" cy="110" r="9" fill="#20589e" stroke="#fbfcfd" stroke-width="2"/>
+    <circle cx="444" cy="110" r="9" fill="#684299" stroke="#fbfcfd" stroke-width="2"/>
+    <text x="253" y="171" fill="#172e41" font-size="24" text-anchor="end" font-weight="700">행사 조회 (v1)</text>
+    <circle cx="276" cy="163" r="7" fill="#20589e" stroke="#fbfcfd" stroke-width="2"/>
+    <text x="253" y="224" fill="#172e41" font-size="24" text-anchor="end" font-weight="400">쿠폰과 이력 추가</text>
+    <circle cx="276" cy="216" r="7" fill="#20589e" stroke="#fbfcfd" stroke-width="2"/>
+    <text x="467" y="171" fill="#172e41" font-size="24" text-anchor="start" font-weight="700">행사 조회 (v1)</text>
+    <circle cx="444" cy="163" r="7" fill="#684299" stroke="#fbfcfd" stroke-width="2"/>
+    <text x="467" y="224" fill="#172e41" font-size="24" text-anchor="start" font-weight="400">쿠폰과 이력 추가</text>
+    <circle cx="444" cy="216" r="7" fill="#684299" stroke="#fbfcfd" stroke-width="2"/>
+    <path d="M276 278 V405" fill="none" stroke="#20589e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="253" y="286" fill="#20589e" font-size="24" text-anchor="end" font-weight="700">UPDATE 1건</text>
+    <circle cx="276" cy="278" r="7" fill="#20589e" stroke="#fbfcfd" stroke-width="2"/>
+    <text x="253" y="355" fill="#20589e" font-size="21" text-anchor="end" font-weight="700">행사 잠금 유지</text>
+    <path d="M444 298 V405" fill="none" stroke="#9b540d" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 7"/>
+    <text x="467" y="306" fill="#172e41" font-size="24" text-anchor="start" font-weight="400">UPDATE 요청</text>
+    <circle cx="444" cy="298" r="7" fill="#9b540d" stroke="#fbfcfd" stroke-width="2"/>
+    <rect x="463" y="325" width="165" height="42" rx="8" fill="#ffefd6"/>
+    <text x="545" y="354" fill="#9b540d" font-size="22" text-anchor="middle" font-weight="700">잠금 대기</text>
+    <text x="253" y="413" fill="#20589e" font-size="24" text-anchor="end" font-weight="700">발급 커밋</text>
+    <circle cx="276" cy="405" r="9" stroke="#20589e" stroke-width="3" fill="#fbfcfd"/>
+    <circle cx="276" cy="405" r="5" fill="#20589e" stroke="#fbfcfd" stroke-width="2"/>
+    <path d="M290 405 H429 m-10 -7 10 7 -10 7" fill="none" stroke="#20589e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="360" y="389" fill="#20589e" font-size="20" text-anchor="middle" font-weight="700">잠금 해제</text>
+    <path d="M444 405 V470" fill="none" stroke="#684299" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="467" y="413" fill="#684299" font-size="24" text-anchor="start" font-weight="700">UPDATE 1건</text>
+    <circle cx="444" cy="405" r="7" fill="#684299" stroke="#fbfcfd" stroke-width="2"/>
+    <text x="467" y="478" fill="#684299" font-size="24" text-anchor="start" font-weight="700">발급 커밋</text>
+    <circle cx="444" cy="470" r="9" stroke="#684299" stroke-width="3" fill="#fbfcfd"/>
+    <circle cx="444" cy="470" r="5" fill="#684299" stroke="#fbfcfd" stroke-width="2"/>
+    <path d="M25 505 H695" fill="none" stroke="#d4dfe4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="360" y="547" fill="#172e41" font-size="23" text-anchor="middle" font-weight="700">행사 버전은 v1 유지  →  두 구매자 모두 1장씩</text>
+  </g>
+</svg>
