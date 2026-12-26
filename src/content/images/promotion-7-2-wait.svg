@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="212" viewBox="0 0 760 212" role="img" aria-labelledby="title desc">
+  <title id="title">주문을 저장하던 두 PostgreSQL 연결의 대기 상태</title>
+  <desc id="desc">두 INSERT가 진행 중일 때 pg_stat_activity에서 조회한 pid와 대기 사유 및 차단한 연결 번호.</desc>
+  <rect x="0" y="0" width="760" height="212" rx="12" fill="#121e29" stroke="none"/>
+  <text x="24" y="43" font-family="'Consolas','SFMono-Regular',monospace" font-size="25" fill="#e6ecf7" font-weight="700" text-anchor="start">pg_stat_activity</text>
+  <text x="734" y="42" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="18" fill="#b8c9d7" font-weight="400" text-anchor="end">주문 저장 중</text>
+  <path d="M24 62 H736" stroke="#425161" stroke-width="1.4"/>
+  <text x="26" y="96" font-family="'Consolas','SFMono-Regular',monospace" font-size="21" fill="#abbecd" font-weight="400" text-anchor="start">pid</text>
+  <text x="144" y="96" font-family="'Consolas','SFMono-Regular',monospace" font-size="21" fill="#abbecd" font-weight="400" text-anchor="start">state</text>
+  <text x="273" y="96" font-family="'Consolas','SFMono-Regular',monospace" font-size="21" fill="#abbecd" font-weight="400" text-anchor="start">wait_event</text>
+  <text x="548" y="96" font-family="'Consolas','SFMono-Regular',monospace" font-size="21" fill="#abbecd" font-weight="400" text-anchor="start">blocked_by</text>
+  <text x="26" y="139" font-family="'Consolas','SFMono-Regular',monospace" font-size="22" fill="#f2f6fa" font-weight="400" text-anchor="start">42052</text>
+  <text x="144" y="139" font-family="'Consolas','SFMono-Regular',monospace" font-size="22" fill="#f2f6fa" font-weight="400" text-anchor="start">active</text>
+  <text x="273" y="139" font-family="'Consolas','SFMono-Regular',monospace" font-size="22" fill="#f2f6fa" font-weight="700" text-anchor="start">advisory</text>
+  <text x="548" y="139" font-family="'Consolas','SFMono-Regular',monospace" font-size="22" fill="#f2f6fa" font-weight="700" text-anchor="start">{25360}</text>
+  <rect x="13" y="154" width="732" height="42" rx="6" fill="#25384c" stroke="none"/>
+  <text x="26" y="184" font-family="'Consolas','SFMono-Regular',monospace" font-size="22" fill="#f2f6fa" font-weight="400" text-anchor="start">52540</text>
+  <text x="144" y="184" font-family="'Consolas','SFMono-Regular',monospace" font-size="22" fill="#f2f6fa" font-weight="400" text-anchor="start">active</text>
+  <text x="273" y="184" font-family="'Consolas','SFMono-Regular',monospace" font-size="22" fill="#ffe099" font-weight="700" text-anchor="start">transactionid</text>
+  <text x="548" y="184" font-family="'Consolas','SFMono-Regular',monospace" font-size="22" fill="#ffe099" font-weight="700" text-anchor="start">{42052}</text>
+</svg>

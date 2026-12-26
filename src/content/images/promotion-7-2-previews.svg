@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="348" viewBox="0 0 760 348" role="img" aria-labelledby="title desc">
+  <title id="title">주문 미리보기 두 건의 응답 비교</title>
+  <desc id="desc">검정 티셔츠 M 한 장과 L 한 장을 담은 탭 A와 M 두 장을 담은 탭 B에서 1번 쿠폰으로 계산한 금액이 같다.</desc>
+  <rect x="0" y="0" width="760" height="348" rx="12" fill="#efeee6" stroke="none"/>
+  <rect x="16" y="16" width="357" height="316" rx="6" fill="#fffef9" stroke="#d8dbd2"/>
+  <text x="37" y="55" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="25" fill="#295b9c" font-weight="700" text-anchor="start">탭 A</text>
+  <text x="353" y="53" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="20" fill="#53665e" font-weight="400" text-anchor="end">검정 티셔츠</text>
+  <path d="M36 73 H353" stroke="#d6ded5" stroke-width="1.4"/>
+  <g transform="translate(37 94)"><path d="M0 12 L16 2 L22 0 Q32 13 42 0 L48 2 L64 12 L55 28 L50 25 L50 59 L14 59 L14 25 L9 28 Z" fill="#212b29"/><text x="32" y="41" font-family="Arial,sans-serif" font-size="23" fill="#fff" font-weight="700" text-anchor="middle">M</text></g>
+  <g transform="translate(115 94)"><path d="M0 12 L16 2 L22 0 Q32 13 42 0 L48 2 L64 12 L55 28 L50 25 L50 59 L14 59 L14 25 L9 28 Z" fill="#212b29"/><text x="32" y="41" font-family="Arial,sans-serif" font-size="23" fill="#fff" font-weight="700" text-anchor="middle">L</text></g>
+  <text x="353" y="131" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="24" fill="#162f29" font-weight="700" text-anchor="end">₩40,000</text>
+  <path d="M36 173 H353" stroke="#d6ded5" stroke-width="1.4" stroke-dasharray="5 5"/>
+  <text x="36" y="208" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="20" fill="#205944" font-weight="700" text-anchor="start">겨울맞이 할인</text>
+  <text x="353" y="209" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="22" fill="#205944" font-weight="700" text-anchor="end">−₩3,000</text>
+  <text x="36" y="236" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="17" fill="#53665e" font-weight="400" text-anchor="start">1번 쿠폰</text>
+  <path d="M36 255 H353" stroke="#d6ded5" stroke-width="1.4"/>
+  <text x="36" y="302" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="20" fill="#162f29" font-weight="700" text-anchor="start">결제 예정액</text>
+  <text x="353" y="302" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="29" fill="#162f29" font-weight="700" text-anchor="end">₩37,000</text>
+  <rect x="387" y="16" width="357" height="316" rx="6" fill="#fffef9" stroke="#d8dbd2"/>
+  <text x="408" y="55" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="25" fill="#205944" font-weight="700" text-anchor="start">탭 B</text>
+  <text x="724" y="53" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="20" fill="#53665e" font-weight="400" text-anchor="end">검정 티셔츠</text>
+  <path d="M407 73 H724" stroke="#d6ded5" stroke-width="1.4"/>
+  <g transform="translate(408 94)"><path d="M0 12 L16 2 L22 0 Q32 13 42 0 L48 2 L64 12 L55 28 L50 25 L50 59 L14 59 L14 25 L9 28 Z" fill="#212b29"/><text x="32" y="41" font-family="Arial,sans-serif" font-size="23" fill="#fff" font-weight="700" text-anchor="middle">M</text></g>
+  <g transform="translate(486 94)"><path d="M0 12 L16 2 L22 0 Q32 13 42 0 L48 2 L64 12 L55 28 L50 25 L50 59 L14 59 L14 25 L9 28 Z" fill="#212b29"/><text x="32" y="41" font-family="Arial,sans-serif" font-size="23" fill="#fff" font-weight="700" text-anchor="middle">M</text></g>
+  <text x="724" y="131" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="24" fill="#162f29" font-weight="700" text-anchor="end">₩40,000</text>
+  <path d="M407 173 H724" stroke="#d6ded5" stroke-width="1.4" stroke-dasharray="5 5"/>
+  <text x="407" y="208" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="20" fill="#205944" font-weight="700" text-anchor="start">겨울맞이 할인</text>
+  <text x="724" y="209" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="22" fill="#205944" font-weight="700" text-anchor="end">−₩3,000</text>
+  <text x="407" y="236" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="17" fill="#53665e" font-weight="400" text-anchor="start">1번 쿠폰</text>
+  <path d="M407 255 H724" stroke="#d6ded5" stroke-width="1.4"/>
+  <text x="407" y="302" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="20" fill="#162f29" font-weight="700" text-anchor="start">결제 예정액</text>
+  <text x="724" y="302" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="29" fill="#162f29" font-weight="700" text-anchor="end">₩37,000</text>
+</svg>

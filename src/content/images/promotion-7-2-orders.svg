@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="393" viewBox="0 0 760 393" role="img" aria-labelledby="title desc">
+  <title id="title">유일 제약 유무에 따른 1번 쿠폰 사용 내역</title>
+  <desc id="desc">유일 제약을 뺀 실험에서 두 건이 접수됐다. 유일 제약을 복원한 실험에서는 한 건만 접수됐다.</desc>
+  <rect x="0" y="0" width="760" height="393" rx="12" fill="#f0f1ed" stroke="none"/>
+  <rect x="0" y="0" width="760" height="189" rx="8" fill="#fffefa" stroke="#d4d8d1"/>
+  <rect x="0" y="0" width="7" height="189" rx="2" fill="#943924" stroke="none"/>
+  <text x="25" y="39" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="23" fill="#162f29" font-weight="700" text-anchor="start">유일 제약을 뺐을 때</text>
+  <text x="735" y="40" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="22" fill="#943924" font-weight="700" text-anchor="end">주문 2건  /  총 할인 6천 원</text>
+  <path d="M23 58 H737" stroke="#d6ded5" stroke-width="1.4"/>
+  <text x="30" y="90" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="18" fill="#53665e" font-weight="400" text-anchor="start">주문 번호</text>
+  <text x="154" y="90" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="18" fill="#53665e" font-weight="400" text-anchor="start">쿠폰 번호</text>
+  <text x="300" y="90" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="18" fill="#53665e" font-weight="400" text-anchor="start">검정 티셔츠</text>
+  <text x="562" y="90" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="18" fill="#53665e" font-weight="400" text-anchor="end">할인액</text>
+  <text x="728" y="90" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="18" fill="#53665e" font-weight="400" text-anchor="end">주문 금액</text>
+  <rect x="148" y="105" width="84" height="30" rx="4" fill="#f9e9df" stroke="none"/>
+  <text x="30" y="128" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="21" fill="#162f29" font-weight="400" text-anchor="start">2번</text>
+  <text x="169" y="128" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="21" fill="#943924" font-weight="700" text-anchor="start">1번</text>
+  <text x="300" y="128" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="21" fill="#162f29" font-weight="400" text-anchor="start">M × 1 + L × 1</text>
+  <text x="562" y="128" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="21" fill="#162f29" font-weight="400" text-anchor="end">3천 원</text>
+  <text x="728" y="128" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="21" fill="#162f29" font-weight="400" text-anchor="end">3만 7천 원</text>
+  <rect x="148" y="143" width="84" height="30" rx="4" fill="#f9e9df" stroke="none"/>
+  <text x="30" y="166" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="21" fill="#162f29" font-weight="400" text-anchor="start">3번</text>
+  <text x="169" y="166" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="21" fill="#943924" font-weight="700" text-anchor="start">1번</text>
+  <text x="300" y="166" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="21" fill="#162f29" font-weight="400" text-anchor="start">M × 2</text>
+  <text x="562" y="166" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="21" fill="#162f29" font-weight="400" text-anchor="end">3천 원</text>
+  <text x="728" y="166" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="21" fill="#162f29" font-weight="400" text-anchor="end">3만 7천 원</text>
+  <rect x="0" y="203" width="760" height="189" rx="8" fill="#fffefa" stroke="#d4d8d1"/>
+  <rect x="0" y="203" width="7" height="189" rx="2" fill="#205944" stroke="none"/>
+  <text x="25" y="242" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="23" fill="#162f29" font-weight="700" text-anchor="start">유일 제약을 걸었을 때</text>
+  <text x="735" y="243" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="22" fill="#205944" font-weight="700" text-anchor="end">주문 1건  /  총 할인 3천 원</text>
+  <path d="M23 261 H737" stroke="#d6ded5" stroke-width="1.4"/>
+  <text x="30" y="293" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="18" fill="#53665e" font-weight="400" text-anchor="start">주문 번호</text>
+  <text x="154" y="293" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="18" fill="#53665e" font-weight="400" text-anchor="start">쿠폰 번호</text>
+  <text x="300" y="293" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="18" fill="#53665e" font-weight="400" text-anchor="start">검정 티셔츠</text>
+  <text x="562" y="293" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="18" fill="#53665e" font-weight="400" text-anchor="end">할인액</text>
+  <text x="728" y="293" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="18" fill="#53665e" font-weight="400" text-anchor="end">주문 금액</text>
+  <rect x="148" y="308" width="84" height="30" rx="4" fill="#e0eee5" stroke="none"/>
+  <text x="30" y="331" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="21" fill="#162f29" font-weight="400" text-anchor="start">2번</text>
+  <text x="169" y="331" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="21" fill="#205944" font-weight="700" text-anchor="start">1번</text>
+  <text x="300" y="331" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="21" fill="#162f29" font-weight="400" text-anchor="start">M × 1 + L × 1</text>
+  <text x="562" y="331" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="21" fill="#162f29" font-weight="400" text-anchor="end">3천 원</text>
+  <text x="728" y="331" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="21" fill="#162f29" font-weight="400" text-anchor="end">3만 7천 원</text>
+  <text x="30" y="370" font-family="Arial,sans-serif" font-size="18" fill="#943924" font-weight="400" text-anchor="start">This coupon has already been used.</text>
+</svg>
