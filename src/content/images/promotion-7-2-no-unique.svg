@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="646" viewBox="0 0 760 646" role="img" aria-labelledby="title desc">
+  <title id="title">유일 제약이 없을 때 1번 쿠폰이 두 번 쓰이는 순서</title>
+  <desc id="desc">탭 A와 B가 각각 1번 쿠폰을 쓴 주문을 조회한다. 두 조회가 끝난 시점에도 저장된 주문은 없다. 이후 두 요청은 같은 쿠폰 번호로 각각 주문을 저장하고 커밋한다. 3천 원 할인이 두 번 적용된다.</desc>
+  <rect x="1" y="1" width="758" height="644" rx="14" fill="#fbfcfd" stroke="#cfdbe0"/>
+  <g font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" fill="#172e41">
+    <text x="30" y="48" font-size="29" font-weight="700">유일 제약을 뺀 경우</text>
+    <text x="697" y="47" text-anchor="end" fill="#516575" font-size="21">시간</text>
+    <path d="M719 25v26m-9-9 9 9 9-9" fill="none" stroke="#516575" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M28 72H732 M28 566H732" stroke="#d4dfe4" stroke-width="1.6"/>
+    <g fill="none" stroke-width="3.5" stroke-linecap="round">
+      <path d="M282 115V460" stroke="#8fb4d9"/>
+      <path d="M478 115V520" stroke="#80bfb3"/>
+      <path d="M282 115V180 M282 341V460" stroke="#20589e"/>
+      <path d="M478 115V238 M478 399V520" stroke="#08735d"/>
+    </g>
+    <g stroke="#fbfcfd" stroke-width="3">
+      <g fill="#20589e">
+        <circle cx="282" cy="115" r="10"/>
+        <circle cx="282" cy="180" r="9"/>
+        <circle cx="282" cy="341" r="9"/>
+      </g>
+      <g fill="#08735d">
+        <circle cx="478" cy="115" r="10"/>
+        <circle cx="478" cy="238" r="9"/>
+        <circle cx="478" cy="399" r="9"/>
+      </g>
+    </g>
+    <circle cx="282" cy="460" r="11" fill="#fbfcfd" stroke="#20589e" stroke-width="3.5"/>
+    <circle cx="282" cy="460" r="5.5" fill="#20589e"/>
+    <circle cx="478" cy="520" r="11" fill="#fbfcfd" stroke="#08735d" stroke-width="3.5"/>
+    <circle cx="478" cy="520" r="5.5" fill="#08735d"/>
+    <g font-size="23" font-weight="700">
+      <g text-anchor="end">
+        <text x="257" y="123" fill="#20589e" font-size="26">탭 A</text>
+        <text x="189" y="122" font-size="21" font-weight="400" fill="#20589e">M 한 장 + L 한 장</text>
+        <text x="257" y="188">1번 쿠폰 미사용</text>
+        <text x="257" y="349">2번 주문 저장</text>
+        <text x="257" y="380" font-family="Consolas,monospace" font-weight="400" fill="#425d72">coupon_id = 1</text>
+        <text x="257" y="468" fill="#20589e">주문 확정</text>
+      </g>
+      <g>
+        <text x="503" y="123" fill="#08735d" font-size="26">탭 B</text>
+        <text x="571" y="122" font-size="21" font-weight="400" fill="#08735d">M 두 장</text>
+        <text x="503" y="246">1번 쿠폰 미사용</text>
+        <text x="503" y="407">3번 주문 저장</text>
+        <text x="503" y="438" font-family="Consolas,monospace" font-weight="400" fill="#425d72">coupon_id = 1</text>
+        <text x="503" y="528" fill="#08735d">주문 확정</text>
+      </g>
+    </g>
+    <g font-family="Consolas,monospace" font-size="22" font-weight="700">
+      <g fill="#20589e">
+        <text x="304" y="187">SELECT</text>
+        <text x="304" y="348">INSERT</text>
+        <text x="304" y="467">COMMIT</text>
+      </g>
+      <g text-anchor="end" fill="#08735d">
+        <text x="456" y="245">SELECT</text>
+        <text x="456" y="406">INSERT</text>
+        <text x="456" y="527">COMMIT</text>
+      </g>
+    </g>
+    <path d="M30 289H730" stroke="#c18a37" stroke-dasharray="7 6" stroke-width="2"/>
+    <rect x="188" y="265" width="384" height="49" rx="8" fill="#fff0d2"/>
+    <text x="380" y="297" text-anchor="middle" font-size="23" font-weight="700" fill="#804200">1번 쿠폰을 쓴 주문은 아직 0건</text>
+    <text x="380" y="615" text-anchor="middle" font-size="27" font-weight="700">1번 쿠폰으로 두 주문에 <tspan fill="#a43728">총 6천 원 할인</tspan></text>
+  </g>
+</svg>
