@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="646" viewBox="0 0 760 646" role="img" aria-labelledby="title desc">
-  <title id="title">유일 제약이 없을 때 1번 쿠폰이 두 번 쓰이는 순서</title>
+  <title id="title">유니크 키가 없을 때 1번 쿠폰이 두 번 쓰이는 순서</title>
   <desc id="desc">탭 A와 B가 각각 1번 쿠폰을 쓴 주문을 조회한다. 두 조회가 끝난 시점에도 저장된 주문은 없다. 이후 두 요청은 같은 쿠폰 번호로 각각 주문을 저장하고 커밋한다. 3천 원 할인이 두 번 적용된다.</desc>
   <rect x="1" y="1" width="758" height="644" rx="14" fill="#fbfcfd" stroke="#cfdbe0"/>
   <g font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" fill="#172e41">
-    <text x="30" y="48" font-size="29" font-weight="700">유일 제약을 뺀 경우</text>
+    <text x="30" y="48" font-size="29" font-weight="700">유니크 키를 뺀 경우</text>
     <text x="697" y="47" text-anchor="end" fill="#516575" font-size="21">시간</text>
     <path d="M719 25v26m-9-9 9 9 9-9" fill="none" stroke="#516575" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
     <path d="M28 72H732 M28 566H732" stroke="#d4dfe4" stroke-width="1.6"/>
