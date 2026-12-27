@@ -36,15 +36,23 @@ A에서 1번 쿠폰인 **겨울맞이 할인**을 고르고 **Preview order**를
 
 [보충자료 BR-10](../attachments/promotion-operations-client-supplement-v1.1.pdf)에 따라 미리보기를 만든 지 5분이 지나면 다시 확인해야 한다. 그동안 A가 쿠폰을 맡아 두는 건 아니다. B에서도 같은 쿠폰을 고를 수 있는 이유다.
 
-주문을 확정할 때 서버는 `orderToken`으로 해당 주문의 미리보기를 찾는다. 두 응답을 열어 보니 **`orderToken`은 서로 달랐고 쿠폰 번호는 둘 다 1번이었다.**
+두 탭 모두 3만 7천 원이라 금액만 보면 같은 주문을 두 번 보낸 것처럼 보인다. 두 주문서를 구분하려고 로컬 앱에서 같은 조건으로 테스트를 다시 돌렸다. 아래는 주문을 확정할 때 보낸 값 중 주문서 번호(`orderToken`)와 상품별 수량과 쿠폰 번호만 추린 기록이다.
+
+![주문 확정 요청 A와 B는 서로 다른 orderToken을 보낸다. A의 수량은 M 한 장과 L 한 장이고 B는 M 두 장이다. couponId는 둘 다 1이다.](../images/promotion-7-2-post-fields.png)
+
+`quantities[1]`은 M이고 `quantities[2]`는 L이다. **주문서 번호도 수량도 다른데 `couponId`는 둘 다 1이었다.**
 
 ## 두 주문을 차례로 보내 봤다
 
 [보충자료 BR-09](../attachments/promotion-operations-client-supplement-v1.1.pdf)에 따르면 쿠폰 한 장은 한 번만 쓸 수 있다. 두 주문서에 같은 쿠폰을 골라 둘 수는 있어도 **실제로 접수되는 주문은 한 건이어야 한다.** A의 주문이 끝난 뒤에 B를 보낼 때와 두 요청이 겹칠 때를 나눠서 확인했다.
 
-먼저 A에서 **Place order**를 눌러 주문을 확정했다. 그다음 B에서도 **Place order**를 눌렀다. B에는 `This coupon is unavailable or has expired.`라는 안내가 떴다. 실험하는 동안 테스트용 시계를 고정해 뒀으니 쿠폰이나 미리보기가 만료될 일은 없었다.
+먼저 A에서 **Place order**를 눌러 주문을 확정했다. 그다음 B에서도 **Place order**를 눌렀다. B에서는 주문이 거절됐다. 실험하는 동안 테스트용 시계를 고정해 뒀으니 쿠폰이나 미리보기가 만료될 일은 없었다.
 
-주문을 확정할 때 서버는 `checkoutCoupons()`로 쓸 수 있는 쿠폰을 다시 찾는다. B가 조회할 때는 A가 이미 커밋을 마쳐서 `orders`에 1번 쿠폰을 쓴 주문이 있었다. 그래서 B가 쓸 수 있는 쿠폰 목록에서 1번이 빠졌다.
+주문을 확정하는 `PurchaseService.placeOrder()`를 열어 봤다.
+
+![PurchaseService.java의 199번째 줄에서 checkoutCoupons로 쿠폰을 다시 조회한다. 할인액을 계산하고 미리보기와 대조한 뒤 208번째 줄에서 orders.save로 주문을 저장한다.](../images/promotion-7-2-checkout-code.png)
+
+199번째 줄에서 `checkoutCoupons()`로 쓸 수 있는 쿠폰을 다시 찾는다. B가 조회할 때는 A가 이미 커밋을 마쳐서 `orders`에 1번 쿠폰을 쓴 주문이 있었다. B는 여기서 걸려 208번째 줄의 `orders.save()`까지 가지 못했다.
 
 주문 직전에 이렇게 한 번 더 확인하는데 굳이 DB에서도 쿠폰 중복 사용을 막아야 하나 싶었다.
 
@@ -70,38 +78,45 @@ A가 먼저 조회했다고 해 보자. 1번 쿠폰을 쓴 주문이 없다. A�
 
 ## 유일 제약을 걸자 한쪽이 기다렸다
 
-`orders.coupon_id`에 유일 제약을 다시 걸고 두 탭에서 같은 조건으로 주문했다. 이번에도 두 요청은 주문을 저장하는 `INSERT`까지 왔다. 먼저 주문 행을 넣은 쪽을 커밋 전에 잠깐 멈추려고 테스트 DB에 `AFTER INSERT` 트리거를 하나 더 달았다.
+같은 쿠폰을 쓴 주문이 없는 상태로 되돌린 뒤 `orders.coupon_id`에 유일 제약을 다시 걸었다. 이번에도 두 탭에서 같은 조건으로 주문했다.
 
-PostgreSQL의 `pg_stat_activity`에서 두 연결을 찾고 `pg_blocking_pids()`로 어느 연결 때문에 기다리는지 확인했다.
+두 요청이 어디서 갈리는지 보려고 앞에서 확인한 A와 B의 주문을 로컬 PostgreSQL 16에서 HTTP 요청 두 건으로 재현했다. 이번에는 A가 주문을 넣은 뒤 커밋하기 직전에도 잠깐 멈출 수 있게 `AFTER INSERT` 트리거를 하나 더 달았다.
 
-![먼저 주문을 넣은 42052는 테스트용 잠금에서 멈춰 있고 52540은 42052의 트랜잭션이 끝나기를 기다린다.](../images/promotion-7-2-wait.svg)
+`pg_stat_activity`에서 두 연결을 찾고 `pg_blocking_pids()`로 누구를 기다리는지 조회했다. 위아래 두 결과에서 **B의 대기 사유가 바뀌는 순간**이 보였다.
 
-첫 줄의 `42052`는 내가 걸어 둔 테스트용 잠금(`advisory`)에서 멈춰 있다. 두 번째 줄의 `52540`은 대기 사유가 `transactionid`다. 오른쪽 `blocked_by`를 보니 **먼저 주문을 넣은 `42052`의 트랜잭션이 끝나기를 기다리고 있었다.**
+![주문을 넣기 전에는 두 연결이 모두 테스트용 잠금에서 대기한다. A가 주문을 넣은 뒤 B의 연결 10048은 transactionid 대기로 바뀌고 blocked_by에 A의 연결 번호 56452가 찍힌다.](../images/promotion-7-2-pg-wait.png)
 
-먼저 넣은 쪽이 롤백하면 1번 쿠폰을 쓴 주문이 사라진다. 그래서 [PostgreSQL은 먼저 넣은 쪽의 트랜잭션이 끝날 때까지 기다린다](https://www.postgresql.org/docs/16/index-unique-checks.html).
+위쪽은 두 요청이 모두 쿠폰 조회를 통과해 주문을 넣기 직전이다. `advisory`는 두 요청을 같은 지점에서 멈추려고 내가 걸어 둔 테스트용 잠금이다.
 
-테스트용 잠금을 풀자 먼저 들어간 주문이 커밋됐다. 탭 A에 2번 주문이 접수됐다는 안내가 떴다.
+아래쪽은 A가 주문을 넣고 아직 커밋하지 않은 상태다. B의 대기 사유가 `transactionid`로 바뀌었다. `blocked_by`에 찍힌 `56452`는 A의 연결 번호다. **B를 멈춰 둔 테스트용 잠금은 풀었는데도 B는 A를 기다리고 있었다.**
+
+A가 롤백하면 1번 쿠폰을 쓴 주문이 사라진다. 그래서 [PostgreSQL은 먼저 넣은 쪽의 트랜잭션이 끝날 때까지 기다린다](https://www.postgresql.org/docs/16/index-unique-checks.html).
+
+A의 잠금을 풀자 2번 주문이 커밋됐다. 그제야 B의 앱 로그에 중복 키 오류(`23505`)가 찍혔다.
+
+![Hibernate 로그에 SQLState 23505와 유일 제약 이름 uq_orders_coupon_id가 찍혔다. 중복된 값은 coupon_id 1이다.](../images/promotion-7-2-duplicate-key.png)
+
+로그에 나온 `uq_orders_coupon_id`는 같은 쿠폰 번호가 두 주문에 들어가는 걸 막는 유일 제약이다. B의 주문은 롤백됐다.
+
+두 탭에서 확인한 결과도 같았다. A에는 2번 주문이 접수됐다는 안내가 떴다.
 
 ![탭 A의 주문 접수 안내. Order #2 was accepted.](../images/promotion-7-2-accepted.jpg)
 
-기다리던 쪽의 앱 로그에는 중복 키 오류(`23505`)가 남았다.
-
-```text
-ERROR: duplicate key value violates unique constraint "uq_orders_coupon_id"
-세부 정보: Key (coupon_id)=(1) already exists.
-```
-
-`uq_orders_coupon_id`는 1번 쿠폰이 두 주문에 들어가는 걸 막은 유일 제약이다. 탭 B에서 요청한 주문은 롤백됐다. B 화면에는 아까 순서대로 주문했을 때와 다른 문구가 떴다.
+B에는 이미 사용한 쿠폰이라는 안내가 떴다.
 
 ![탭 B에 이미 사용한 쿠폰이라는 안내가 떴다. This coupon has already been used.](../images/promotion-7-2-rejected.jpg)
 
-처음에는 B가 쿠폰을 조회할 때 걸렸다. 이번에는 **B도 쿠폰 확인을 통과한 뒤 주문을 저장할 때 걸렸다.**
+두 번 다 B의 주문이 거절됐지만 **차례로 보냈을 때는 쿠폰을 조회할 때 걸렸고 동시에 보냈을 때는 주문을 저장할 때 걸렸다.**
 
-마지막으로 쿠폰 번호 조건을 빼고 `buyer01`의 주문을 전부 조회했다. 혹시 M 두 장짜리 주문이 쿠폰만 빠진 채 4만 원에 접수됐을까 봐서다.
+혹시 M 두 장짜리 주문이 쿠폰만 빠진 채 4만 원에 접수됐을까 봐 쿠폰 번호 조건을 빼고 테스트 DB의 주문을 전부 조회했다.
+
+![주문 테이블에는 2번 쿠폰을 썼다가 취소한 1번 주문과 1번 쿠폰을 사용해 접수한 2번 주문만 남았다.](../images/promotion-7-2-query-result.png)
+
+지난 편에서 취소한 1번과 이번에 접수한 2번이 전부였다. **My orders**에서도 새로 들어온 주문은 M과 L을 한 장씩 담은 2번뿐이었다.
 
 ![My orders에 M과 L을 한 장씩 주문한 2번과 지난 편에서 취소한 1번만 남았다.](../images/promotion-7-2-my-orders.jpg)
 
-지난 편에서 취소한 1번과 이번에 접수한 2번이 전부였다. 두 실험에서 1번 쿠폰을 쓴 주문만 추려 보니 차이가 더 잘 보였다.
+두 실험에서 1번 쿠폰을 쓴 주문만 추려 보니 차이가 더 잘 보였다.
 
 ![1번 쿠폰을 쓴 주문을 비교했다. 유일 제약을 뺐을 때는 두 건에 6천 원이 할인됐고 걸었을 때는 한 건에 3천 원만 할인됐다.](../images/promotion-7-2-orders.svg)
 
