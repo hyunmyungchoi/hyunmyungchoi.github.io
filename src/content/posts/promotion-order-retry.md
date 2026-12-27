@@ -1,6 +1,6 @@
 ---
 title: "가상 프로모션 서비스 구현 - 7-3"
-summary: "주문은 한 건만 저장됐지만 재전송한 요청에는 주문 번호가 없었다. 같은 요청이 동시에 들어와도 두 요청 모두 같은 주문 번호를 받도록 했다."
+summary: "주문 재전송과 멱등성"
 series: promotion
 tags: ["Spring Boot", "JUnit"]
 draft: false

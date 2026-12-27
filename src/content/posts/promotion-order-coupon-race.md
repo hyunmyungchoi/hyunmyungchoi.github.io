@@ -1,6 +1,6 @@
 ---
 title: "가상 프로모션 서비스 구현 - 7-2"
-summary: "두 탭에서 주문을 확정하기 직전에 같은 쿠폰을 조회했다. 두 번 다 미사용이었다. 테스트 DB에서 유니크 키를 빼고 주문을 확정해 보니 3천 원짜리 쿠폰 한 장으로 6천 원이 할인됐다."
+summary: "쿠폰 중복 사용 방지와 동시성"
 series: promotion
 tags: ["PostgreSQL", "JUnit"]
 draft: false

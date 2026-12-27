@@ -1,6 +1,6 @@
 ---
 title: "가상 프로모션 서비스 구현 - 7-4"
-summary: "주문을 확정할 때 상품별 수량과 단가를 대조하고 미리보기와 쿠폰의 만료 시각을 따로 검사했다."
+summary: "주문 확정 시 유효성 검증"
 series: promotion
 tags: ["Java", "JUnit"]
 draft: false
