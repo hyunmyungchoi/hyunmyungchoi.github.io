@@ -1,6 +1,6 @@
 ---
 title: "가상 프로모션 서비스 구현 - 7-1"
-summary: "3천 원짜리 쿠폰 두 장 중 한 장을 썼다. 다음 주문에서 그 한 장만 빼려면 어떤 기록이 필요한지 따져 보고 쿠폰 사용 이력을 주문에 남겼다."
+summary: "주문별 쿠폰 사용 이력"
 series: promotion
 tags: ["Spring Data JPA", "PostgreSQL"]
 draft: false

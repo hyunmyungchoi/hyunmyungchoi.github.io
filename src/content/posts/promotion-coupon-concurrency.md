@@ -1,6 +1,6 @@
 ---
 title: "가상 프로모션 서비스 구현 - 6-2"
-summary: "행사 중단 뒤에 발급된 쿠폰 한 장을 추적하고, 발급을 확정할 때 행사 버전을 검증하도록 바꿨다."
+summary: "쿠폰 발급과 행사 중단의 동시성 제어"
 series: promotion
 tags: ["Spring Data JPA", "Hibernate", "PostgreSQL"]
 draft: false
